@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>hax-providers(7) — model providers for hax</title>
+<meta name="description" content="hax-providers(7): model providers for hax. Manual page for hax 0.7.0.">
+<link rel="canonical" href="https://usehax.dev/man/hax-providers.7.html">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="preload" href="../fonts/source-code-pro-latin.woff2" as="font" type="font/woff2"
+      crossorigin>
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../man.css">
+</head>
+<body>
+
+<header><div class="man-bar"><span>HAX-PROVIDERS(7)</span><span><a href="./">hax manual</a></span><span>HAX-PROVIDERS(7)</span></div></header>
+
+<main class="man-page">
+<section>
+<h2 id="name"><a href="#name">NAME</a></h2>
+<p>hax-providers <span class="nobr">- </span>model providers for hax</p>
+</section>
+<section>
+<h2 id="description"><a href="#description">DESCRIPTION</a></h2>
+<p>Start hax interactively and use <b>/provider</b> for the easiest setup: unavailable entries include a reason, and choosing a provider continues into model and reasoning-effort pickers when supported. Selections are remembered in <b>state.json</b>. Unless a section below says otherwise, a provider has no default model: pick one with <b>/model</b>, <b><span class="nobr">--m</span>odel</b>, or <b>model</b> in config.</p>
+<p>For one run, use CLI flags or environment variables:</p>
+<pre>hax --provider=openrouter --model=anthropic/claude-sonnet-5
+HAX_PROVIDER=llama.cpp hax</pre>
+<p>CLI flags are preferable in scripts because they are explicit and override saved state. Keep API keys in environment variables rather than command arguments or <b>config.json</b>.</p>
+</section>
+<section>
+<h2 id="choosing-a-provider"><a href="#choosing-a-provider">CHOOSING A PROVIDER</a></h2>
+<dl class="compact" style="--tag-width: 14ch">
+<div><dt><b>codex</b></dt><dd>Your ChatGPT subscription, through the Codex backend. Run <b>/login</b>.</dd></div>
+<div><dt><b>openai</b></dt><dd>The OpenAI API. Set <b>OPENAI_API_KEY</b>.</dd></div>
+<div><dt><b>anthropic</b></dt><dd>The Anthropic API. Set <b>ANTHROPIC_API_KEY</b>.</dd></div>
+<div><dt><b>openrouter</b></dt><dd>Models from many vendors through one API. Set <b>OPENROUTER_API_KEY</b>.</dd></div>
+<div><dt><b>opencode<span class="nobr">-z</span>en</b></dt><dd>OpenCode's curated pay-as-you-go models. Set <b>OPENCODE_API_KEY</b>.</dd></div>
+<div><dt><b>opencode<span class="nobr">-g</span>o</b></dt><dd>OpenCode's model subscription. Set <b>OPENCODE_API_KEY</b>.</dd></div>
+<div><dt><b>deepseek</b></dt><dd>The DeepSeek API. Set <b>DEEPSEEK_API_KEY</b>.</dd></div>
+<div><dt><b>llama.cpp</b></dt><dd>A local llama.cpp server. Start <b>llama<span class="nobr">-s</span>erver</b>.</dd></div>
+<div><dt><b>ollama</b></dt><dd>A local Ollama server. Start <b>ollama serve</b> and choose a model.</dd></div>
+</dl>
+<p>When no provider is selected, hax picks the first available one in table order, then a one-off endpoint whose base URL is set, then any custom providers. Auto-selection is convenient interactively; pass a provider explicitly in automation so a newly available backend cannot change a script's behavior.</p>
+<p>If an explicitly selected provider cannot start, the REPL opens without one and directs you to <b>/provider</b>; one-shot mode exits with an error. A one-shot banner on stderr identifies the provider, model, effort, and whether selection was automatic.</p>
+</section>
+<section>
+<h2 id="codex"><a href="#codex">CODEX</a></h2>
+<p><b>codex</b> uses the ChatGPT Codex backend with a ChatGPT subscription login. Run <b>/login</b> and pick a flow: <b>browser</b> opens <b>auth.openai.com</b> in this machine's browser and finishes through a <b>localhost</b> redirect (some organizations only permit this flow), while <b>device code</b> shows a code to approve in a browser on any device, so it also works over ssh. Either way hax stores the tokens in <b>~/.local/state/hax/auth.json</b> and refreshes them automatically; the codex CLI is not needed. <b>/logout</b> removes the login.</p>
+<p>Alternatively, hax picks up credentials written by the official codex CLI:</p>
+<pre>codex                         # log in or refresh credentials
+hax --provider=codex</pre>
+<p>CLI credentials are borrowed read-only: hax never modifies <b>~/.codex/auth.json</b> and never refreshes its token, so when it expires, rerun <b>codex</b> — or <b>/login</b> once to switch to a hax-managed login, which takes precedence whenever both exist.</p>
+<p>hax reads <b>model</b> and <b>model_reasoning_effort</b> from <b>~/.codex/config.toml</b> as provider defaults. If none is configured, choose a model with <b>/model</b> or pass <b><span class="nobr">--m</span>odel</b>.</p>
+<p><b>/usage</b> shows subscription windows reported by ChatGPT. Codex does not report monetary cost per response, so any <b>~$</b> amount is an API-equivalent estimate from model metadata, not a charge against the subscription.</p>
+<p>Codex serves some models a smaller default context window than they support — the <b>/model</b> picker shows the sanctioned ceiling as "272k context (up to 872k)". A <b>catalog.models</b> override (see Model metadata in <a href="hax-config.5.html"><b>hax-config</b>(5)</a>) raises the window for one model; keying the block <b>codex</b> leaves the <b>openai</b> provider alone:</p>
+<pre>{
+  "catalog": {
+    "models": {
+      "codex": {
+        "gpt-5.6-luna": {"limit": {"context": 872000}}
+      }
+    }
+  }
+}</pre>
+<p>Values above the ceiling are not clamped; the backend rejects requests larger than it actually serves.</p>
+</section>
+<section>
+<h2 id="openai"><a href="#openai">OPENAI</a></h2>
+<pre>export OPENAI_API_KEY=...
+hax --provider=openai</pre>
+<p>For an OpenAI-shaped endpoint elsewhere, use a custom provider.</p>
+</section>
+<section>
+<h2 id="anthropic"><a href="#anthropic">ANTHROPIC</a></h2>
+<pre>export ANTHROPIC_API_KEY=...
+hax --provider=anthropic</pre>
+<p>Prompts are cached with a 1h TTL. If an older model rejects the default output limit, set <b>providers.anthropic.max_tokens</b>. For a proxy or another endpoint, use a custom provider.</p>
+</section>
+<section>
+<h2 id="openrouter"><a href="#openrouter">OPENROUTER</a></h2>
+<pre>export OPENROUTER_API_KEY=...
+hax --provider=openrouter --model=anthropic/claude-sonnet-5</pre>
+<p>Turn stats and <b>/session</b> show the cost OpenRouter reports; <b>/usage</b> shows API key spend and available credits.</p>
+<p>The transcript (Ctrl-T, or the <b>HAX_TRANSCRIPT</b> file) reports the upstream endpoint OpenRouter routed each response to, which is how to confirm that <b>extra_body</b> routing preferences took effect.</p>
+<p>By default hax sends app attribution (<b>HTTP<span class="nobr">-R</span>eferer</b>, <b>X<span class="nobr">-T</span>itle</b>, <b>X<span class="nobr">-O</span>penRouter<span class="nobr">-C</span>ategories</b>) and the conversation id as <b>x<span class="nobr">-s</span>ession<span class="nobr">-i</span>d</b>, which OpenRouter uses for sticky routing and to group the conversation in its activity view. Override or remove any of them through <b>extra_headers</b> (below):</p>
+<pre>{
+  "providers": {
+    "openrouter": {
+      "extra_headers": { "X-Title": "my-tool", "HTTP-Referer": "" }
+    }
+  }
+}</pre>
+<p>Before sending proprietary code, review the selected endpoint's retention/training policy and your OpenRouter privacy settings. Free and paid models have separate training controls, and a free model should not be assumed private. Enable the account-level training opt-out or zero-data-retention routing when your work requires it.</p>
+</section>
+<section>
+<h2 id="opencode-zen-and-go"><a href="#opencode-zen-and-go">OPENCODE ZEN AND GO</a></h2>
+<p>OpenCode Zen &lt;<a href="https://opencode.ai/docs/zen/">https://opencode.ai/docs/zen/</a>&gt; (pay-as-you-go) and OpenCode Go &lt;<a href="https://opencode.ai/docs/go/">https://opencode.ai/docs/go/</a>&gt; (subscription) share one key:</p>
+<pre>export OPENCODE_API_KEY=...
+hax --provider=opencode-zen --model=kimi-k2.7-code</pre>
+<p>Gemini models are not supported. If a newly added model fails because the model catalog does not describe it yet, see the <b>model_apis</b> override under Custom providers.</p>
+<p>On <b>opencode<span class="nobr">-g</span>o</b>, <b>/usage</b> shows the subscription's rolling, weekly, and monthly limits. Zen does not expose usage through its API, so check the OpenCode dashboard instead.</p>
+<p>Requests carry the conversation id as <b>x<span class="nobr">-o</span>pencode<span class="nobr">-s</span>ession</b>, which the gateway requires for routing and prompt caching, and <b>x<span class="nobr">-o</span>pencode<span class="nobr">-c</span>lient: hax</b>. Both can be overridden in <b>extra_headers</b> (below).</p>
+</section>
+<section>
+<h2 id="deepseek"><a href="#deepseek">DEEPSEEK</a></h2>
+<pre>export DEEPSEEK_API_KEY=...
+hax --provider=deepseek --model=deepseek-flash</pre>
+<p><b>/usage</b> shows the account balance. Cost estimates use off-peak prices; weekday peak hours (01:00–04:00 and 06:00–10:00 UTC) cost double.</p>
+<p>DeepSeek may train on what you send, code included, and stores it in China. Review its privacy policy &lt;<a href="https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html">https://cdn.deepseek.com/policies/en<span class="nobr">-U</span>S/deepseek<span class="nobr">-p</span>rivacy<span class="nobr">-p</span>olicy.html</a>&gt; and training opt-out before sending proprietary code.</p>
+</section>
+<section>
+<h2 id="llama-cpp"><a href="#llama-cpp">LLAMA.CPP</a></h2>
+<p><b>llama.cpp</b> connects to a local <b>llama<span class="nobr">-s</span>erver</b>, by default at <b>http://127.0.0.1:9931/v1</b>:</p>
+<pre>llama-server -m /path/to/model.gguf
+hax --provider=llama.cpp</pre>
+<p>Its config block is named <b>providers.llamacpp</b> because dots separate config path components.</p>
+<p>Use <b>HAX_LLAMACPP_PORT</b> for another local port (<b>8080</b> for llama.cpp releases before v0.7.0), or <b>HAX_LLAMACPP_BASE_URL</b> for a complete URL. If the server uses <b><span class="nobr">--a</span>pi<span class="nobr">-k</span>ey</b>, set <b>HAX_LLAMACPP_API_KEY</b>.</p>
+<p>Both a classic single-model server and router mode (<b>llama<span class="nobr">-s</span>erver</b> started without a model) work. hax adopts the model automatically when the server leaves no ambiguity — the single served model, or a router's only running one — and otherwise starts without a model. <b>/model</b> then shows the server's catalog with load state, context size, and image capability. Selecting an idle model starts loading it in the background, which can take a while; hax never loads a model you did not select. With <b><span class="nobr">--n</span>o<span class="nobr">-m</span>odels<span class="nobr">-a</span>utoload</b>, load models through llama.cpp's own tooling and pick a running one.</p>
+<p>hax reads the context size the server is running with, so no <b>context_limit</b> is needed. <b>llama<span class="nobr">-s</span>erver</b> can choose a small one, for example to fit device memory; if it is too small for an agent session, restart the server with a larger <b><span class="nobr">-c</span></b> / <b><span class="nobr">--c</span>tx<span class="nobr">-s</span>ize</b>.</p>
+</section>
+<section>
+<h2 id="ollama"><a href="#ollama">OLLAMA</a></h2>
+<p><b>ollama</b> connects to a local Ollama server, by default at <b>http://127.0.0.1:11434/v1</b>:</p>
+<pre>ollama serve
+hax --provider=ollama --model=qwen3:8b</pre>
+<p>Choose a pulled model explicitly. hax does not guess which model you intend from Ollama's list, and one-shot mode requires a model.</p>
+<p>Ollama's default context depends on GPU memory and can be too small for an agent session on smaller machines. Set a larger <b>OLLAMA_CONTEXT_LENGTH</b> before starting <b>ollama serve</b> (or raise <b>num_ctx</b> on the model), and set <b>context_limit</b> to the same value so hax compacts before the context fills.</p>
+<p>Override the endpoint in <b>config.json</b> — <b>port</b> for another local port, or a full <b>base_url</b>:</p>
+<pre>{
+  "providers": {
+    "ollama": {
+      "base_url": "http://127.0.0.1:11500/v1"
+    }
+  }
+}</pre>
+</section>
+<section>
+<h2 id="custom-providers"><a href="#custom-providers">CUSTOM PROVIDERS</a></h2>
+<p>Add any static OpenAI Chat Completions, OpenAI Responses, or Anthropic Messages endpoint under <b>providers</b> in <b>config.json</b>:</p>
+<pre>{
+  "providers": {
+    "groq": {
+      "base_url": "https://api.groq.com/openai/v1",
+      "api_key_env": "GROQ_API_KEY",
+      "catalog_id": "groq"
+    },
+    "company-proxy": {
+      "display_name": "Company proxy",
+      "api": "anthropic-messages",
+      "base_url": "https://llm.example.com/v1",
+      "api_key_env": "COMPANY_LLM_KEY",
+      "catalog_id": "anthropic"
+    }
+  }
+}</pre>
+<p>Common fields:</p>
+<dl style="--tag-width: 18ch">
+<div><dt><b>base_url</b></dt><dd>Required endpoint root, unless shipped defaults supply one.</dd></div>
+<div><dt><b>display_name</b></dt><dd>Human-readable banner name.</dd></div>
+<div><dt><b>api</b></dt><dd><b>openai<span class="nobr">-c</span>ompletions</b> (default), <b>openai<span class="nobr">-r</span>esponses</b>, <b>anthropic<span class="nobr">-m</span>essages</b>, or <b>catalog</b>.</dd></div>
+<div><dt><b>model_apis</b></dt><dd>Model-id globs mapped to <b>api</b> dialects; the first match sets that model's protocol.</dd></div>
+<div><dt><b>api_key_env</b></dt><dd>Name of the environment variable holding the key; recommended.</dd></div>
+<div><dt><b>api_key</b></dt><dd>Literal key, or <b>$VAR</b> to read an environment variable.</dd></div>
+<div><dt><b>sort_models</b></dt><dd>Sort this provider's model picker newest-first (default); <b>off</b> keeps server order.</dd></div>
+<div><dt><b>catalog_id</b></dt><dd>Provider id in models.dev for cost/context metadata; unset means none.</dd></div>
+<div><dt><b>metadata_api</b></dt><dd><b>/models</b> dialect: <b>openai</b> (flat list) or <b>anthropic</b> (paginated); defaults to the request protocol's family.</dd></div>
+<div><dt><b>extra_body</b></dt><dd>Raw JSON members merged into every request body (below).</dd></div>
+<div><dt><b>extra_headers</b></dt><dd>HTTP headers sent on every request (below).</dd></div>
+<div><dt><b>overflow_phrases</b></dt><dd>Phrases in this provider's error messages that mean the conversation exceeds the model's context window, for servers whose wording hax does not already recognize.</dd></div>
+</dl>
+<p>A custom provider has no catalog identity until <b>catalog_id</b> names one, so a block for a local server or a private proxy never contacts models.dev. Set it to the models.dev provider id (for example <b>groq</b>) to get pricing and context metadata for a hosted provider, or to the underlying provider's id for a proxy in front of one. Do not map local models to a hosted provider merely because names look similar: prices and context limits may differ.</p>
+<p><b>api: "catalog"</b> is for a gateway that serves models over different protocols, like the shipped OpenCode providers: each model uses the protocol the catalog lists for it. <b>model_apis</b> rules route the same way and take precedence over the catalog. Models neither covers use the provider's <b>api</b>, or Chat Completions under <b>catalog</b>. Each protocol's advanced fields apply to the models using it.</p>
+<p><b>metadata_api</b> is for an endpoint whose model listing does not match its request protocol, such as an <b>anthropic<span class="nobr">-m</span>essages</b> endpoint with an OpenAI-style <b>/v1/models</b>; it also selects how the listing authenticates. Most providers never need it.</p>
+<p>Advanced fields depend on the protocol:</p>
+<dl style="--tag-width: 7ch">
+<div><dt class="wide"><b>openai<span class="nobr">-c</span>ompletions</b></dt><dd><b>reasoning_format</b>, <b>reasoning_roundtrip</b>, <b>reasoning_required</b>, <b>send_cache_key</b>, <b>request_cost</b>, <b>cache</b>, <b>cache_ttl</b></dd></div>
+<div><dt class="wide"><b>openai<span class="nobr">-r</span>esponses</b></dt><dd><b>send_cache_key</b></dd></div>
+<div><dt class="wide"><b>anthropic<span class="nobr">-m</span>essages</b></dt><dd><b>max_tokens</b>, <b>thinking_mode</b>, <b>thinking_budget</b>, <b>cache</b>, <b>cache_ttl</b>, <b>version</b></dd></div>
+</dl>
+<p>Their values and defaults are listed under Provider settings in <a href="hax-config.5.html"><b>hax-config</b>(5)</a>. Leave them unset unless the endpoint documents a need; selecting a provider warns about block members hax does not recognize or that its <b>api</b> does not use.</p>
+<p>Reasoning replay needs no setup: hax returns a model's reasoning in the field the server streamed it in. Set <b>reasoning_roundtrip</b> to a field name only for a server that reads reasoning from a different field, or to <b>off</b> for one that rejects it. Turn <b>reasoning_required</b> on for a server that rejects tool calls without their reasoning, such as a proxy to DeepSeek without a <b>catalog_id</b>; it takes effect once the field is known from <b>catalog_id</b> or <b>reasoning_roundtrip</b>.</p>
+<p>Every provider reads only its own block; for a custom provider, the only environment variable read is the one named by <b>api_key_env</b>. Provider names cannot contain <b>.</b>; a block named after a shipped provider configures that provider rather than replacing it.</p>
+<h3 id="one-off-endpoints"><a href="#one-off-endpoints">One-off endpoints</a></h3>
+<p>For a quick test or a script, <b>openai<span class="nobr">-c</span>ompatible</b> and <b>anthropic<span class="nobr">-c</span>ompatible</b> reach an endpoint named entirely at run time, with no config file. Each takes the same fields as a custom provider, and its common fields also have environment variables, listed under Provider settings in <a href="hax-config.5.html"><b>hax-config</b>(5)</a>. <b>/provider</b> offers them only once their base URL is set.</p>
+<pre>HAX_PROVIDER=openai-compatible \
+HAX_OPENAI_DISPLAY_NAME=vLLM \
+HAX_OPENAI_BASE_URL=http://127.0.0.1:8000/v1 \
+HAX_MODEL=Qwen3-30B \
+hax</pre>
+<p><b>openai<span class="nobr">-c</span>ompatible</b> requires <b>HAX_OPENAI_BASE_URL</b> and sends Chat Completions requests; set <b>HAX_OPENAI_API=responses</b> for a Responses endpoint. Set <b>HAX_OPENAI_REASONING_FORMAT=nested</b> only when the server expects <b>reasoning: {"effort": ...}</b> instead of a flat <b>reasoning_effort</b> field.</p>
+<p><b>anthropic<span class="nobr">-c</span>ompatible</b> requires <b>HAX_ANTHROPIC_BASE_URL</b> and sends Messages requests. It gets the first-party thinking and prompt-cache defaults, except that a model the catalog does not list falls back to budget thinking. Override <b>thinking_mode</b> or <b>cache</b> when an endpoint needs it.</p>
+<p>For authentication, set <b>HAX_OPENAI_API_KEY</b> or <b>HAX_ANTHROPIC_API_KEY</b>; hax does not fall back to <b>OPENAI_API_KEY</b> or <b>ANTHROPIC_API_KEY</b>. The <b>HAX_OPENAI_*</b> and <b>HAX_ANTHROPIC_*</b> variables configure only these two providers.</p>
+<h3 id="request-passthrough"><a href="#request-passthrough">Request passthrough</a></h3>
+<p><b>extra_body</b> and <b>extra_headers</b> pass provider-specific request features through without dedicated hax support. They work in every provider's block, compiled-in (<b>providers.openrouter</b>, <b>providers.codex</b>) or custom, and are read from the config file only — no environment aliases, no <b>/config</b> override.</p>
+<p><b>extra_body</b> is a JSON object merged into every request body after the fields hax builds: a member overrides the built field of the same name, and an object member extends a built object instead of replacing it. Values are sent verbatim with their JSON types, so write <b>false</b>, not <b>"false"</b>. Members hax itself owns — the model and conversation, the system prompt, the tool list, the streaming setup — are ignored with a warning naming the member.</p>
+<p><b>extra_headers</b> is an object of header names and non-empty string values added to every request to the provider. A value of <b>$VAR</b> reads the environment variable <b>VAR</b>, keeping a credential out of the config file, like an inline <b>api_key: "$VAR"</b>; <b>$$</b> escapes a literal leading <b>$</b>. A header whose variable is unset is dropped with a warning. A header hax sends for the provider by default can be overridden by name (case-insensitive) or removed with an empty string value.</p>
+<p>A value may contain <b>{session_id}</b>, the conversation's stable id — the one <b><span class="nobr">--r</span>esume</b> takes, so it survives restarts, while <b>/new</b> starts a fresh one — for gateways that route or cache by session.</p>
+<pre>{
+  "providers": {
+    "openrouter": {
+      "extra_body": {
+        "provider": {
+          "order": ["baseten"],
+          "allow_fallbacks": false
+        }
+      }
+    },
+    "gateway": {
+      "base_url": "https://gateway.example.com/v1",
+      "api_key_env": "GATEWAY_API_KEY",
+      "extra_body": { "service_tier": "priority" },
+      "extra_headers": {
+        "x-gateway-project": "hax",
+        "x-gateway-key": "$GATEWAY_EXTRA_KEY",
+        "x-gateway-session": "{session_id}"
+      }
+    }
+  }
+}</pre>
+<p>Prefer a dedicated field when one exists — <b>api_key</b>/<b>api_key_env</b> for the credential, <b>version</b> for <b>anthropic<span class="nobr">-v</span>ersion</b> — because hax cannot reason about a value injected behind its back: an <b>extra_body</b> that changes between runs can also defeat prompt caching. <b>HAX_TRACE</b> redacts API keys and <b>$VAR</b><span class="nobr">-r</span>esolved values wherever they appear, but cannot recognize a credential written literally into a header value — one more reason to prefer <b>$VAR</b>.</p>
+</section>
+<section>
+<h2 id="mock-provider"><a href="#mock-provider">MOCK PROVIDER</a></h2>
+<p><b>mock</b> is a development backend with no network or model; without a script it echoes the prompt back. It is hidden from auto-selection and the provider picker but can be selected explicitly, which is handy for trying the interface or the <b><span class="nobr">--j</span>son</b> stream without credentials:</p>
+<pre>HAX_PROVIDER=mock hax</pre>
+<p>Mock runs record no session unless <b>HAX_NO_SESSION=0</b> is set. <b>HAX_MOCK_SCRIPT</b> names a script of canned turns to replay instead; the format is described in <b>docs/debugging.md</b> in the hax source tree.</p>
+</section>
+</main>
+
+<footer>
+  <div class="man-bar"><span>hax 0.7.0</span><span>2026-11-12</span><span>HAX-PROVIDERS(7)</span></div>
+  <p><a href="../">usehax.dev</a> · <a href="https://github.com/OleksandrChekhovskyi/hax">GitHub</a></p>
+</footer>
+
+</body>
+</html>

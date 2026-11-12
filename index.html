@@ -51,6 +51,11 @@
     } catch (e) {}
   })();
   </script>
+  <!-- begin release: written by tools/make-man.py -->
+  <p class="release">v0.7.0 ·
+    <a href="https://github.com/OleksandrChekhovskyi/hax/releases/tag/v0.7.0">release notes</a> ·
+    <a href="man/">manual</a></p>
+  <!-- end release -->
   <figure class="shot">
     <div class="demo-window">
       <div class="demo-titlebar" aria-hidden="true">
@@ -105,18 +110,15 @@ hax --provider llama.cpp</code></pre>
         <li>OpenRouter</li>
         <li>OpenCode Zen/Go</li>
         <li>llama.cpp</li>
-        <li>and more:
-          <a href="https://github.com/OleksandrChekhovskyi/hax/blob/master/docs/providers.md">
-            docs/providers.md
-          </a>
-        </li>
+        <li>and more: <a href="man/hax-providers.7.html"><b>hax-providers</b>(7)</a></li>
       </ul>
     </div>
     <div class="feature">
       <h2><span class="marker">&gt;</span> Well-behaved Unix tool</h2>
       <p>XDG paths, clean stdout in <code>-p</code> one-shot mode with resume hints on stderr,
-         plain-text config and session files, composition via subprocesses instead of
-         plugins.</p>
+         plain-text <a href="man/hax-config.5.html">config</a> and
+         <a href="man/hax-sessions.5.html">session files</a>, composition via subprocesses
+         instead of plugins.</p>
     </div>
   </section>
 
@@ -170,14 +172,38 @@ hax --resume=ID -p "next"   # resume a specific session in one-shot mode</code><
     <p>The easiest first run is interactive: start <code>hax</code>, then use
        <code>/provider</code> to see available providers and choose a model. hax remembers
        interactive provider, model, and effort selections.</p>
-    <p>See the <a href="https://github.com/OleksandrChekhovskyi/hax#readme">README</a> for
-       provider setup and the full documentation.</p>
+  </section>
+
+  <section id="manual" class="manual">
+    <h2><span class="prompt">$</span> man hax</h2>
+    <dl class="man-index">
+      <div>
+        <dt><a href="man/hax.1.html"><b>hax</b>(1)</a></dt>
+        <dd>Running hax: options, slash commands, keys, sessions, and project
+            instructions.</dd>
+      </div>
+      <div>
+        <dt><a href="man/hax-providers.7.html"><b>hax-providers</b>(7)</a></dt>
+        <dd>Setting up each provider, local servers, and custom endpoints.</dd>
+      </div>
+      <div>
+        <dt><a href="man/hax-config.5.html"><b>hax-config</b>(5)</a></dt>
+        <dd>Every setting, the config file, and presets.</dd>
+      </div>
+      <div>
+        <dt><a href="man/hax-sessions.5.html"><b>hax-sessions</b>(5)</a></dt>
+        <dd>Session files and the one-shot <code>--json</code> output.</dd>
+      </div>
+    </dl>
+    <p>Installed with a package manager or from source, hax brings the same pages to your
+       terminal: <code>man hax</code>.</p>
   </section>
 </main>
 
 <footer>
   <p>
     <a href="https://github.com/OleksandrChekhovskyi/hax"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg> GitHub</a> ·
+    <a href="man/">Manual</a> ·
     <a href="https://github.com/OleksandrChekhovskyi/hax/blob/master/LICENSE">MIT License</a>
   </p>
 </footer>

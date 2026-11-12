@@ -133,7 +133,13 @@ a:hover {
   flex-wrap: wrap;
   justify-content: center;
   gap: 1rem;
-  margin-bottom: 3rem;
+  margin-bottom: 1.25rem;
+}
+
+.release {
+  margin: 0 0 3rem;
+  color: var(--fg-dim);
+  font-size: 0.8125rem;
 }
 
 .btn {
@@ -434,14 +440,16 @@ code {
 
 /* Limit prose line length while aligning it with the demo window. */
 .audience,
-.install {
+.install,
+.manual {
   max-width: 776px;
   margin-left: auto;
   margin-right: auto;
 }
 
 .audience p,
-.install p {
+.install p,
+.manual p {
   text-wrap: pretty;
 }
 
@@ -450,11 +458,16 @@ code {
 }
 
 .install {
+  padding-bottom: 1rem;
+}
+
+.manual {
   padding-bottom: 4rem;
 }
 
 .audience h2,
-.install h2 {
+.install h2,
+.manual h2 {
   color: var(--fg-bright);
   font-size: 1.5rem;
 }
@@ -473,6 +486,25 @@ code {
   padding: 0;
   font-size: 0.8125rem;
   white-space: pre;
+}
+
+/* Page references set like the manual's own index: the tag column fits hax-providers(7). */
+.man-index {
+  margin: 0;
+}
+
+.man-index > div {
+  display: grid;
+  grid-template-columns: 18ch minmax(0, 1fr);
+}
+
+.man-index > div + div {
+  margin-top: 0.5rem;
+}
+
+.man-index dd {
+  margin: 0;
+  text-wrap: pretty;
 }
 
 footer {
@@ -510,6 +542,14 @@ footer a {
   .install pre {
     padding: 0.85rem 1rem;
   }
+
+  .man-index > div {
+    display: block;
+  }
+
+  .man-index dd {
+    margin-left: 2ch;
+  }
 }
 
 /* Reclaim gutters and step prose down a size so 360px phones fit ~40 columns, not ~36. Starts
@@ -532,7 +572,9 @@ footer a {
   }
 
   .audience p,
-  .install p {
+  .install p,
+  .manual p,
+  .man-index {
     font-size: 14px;
   }
 }

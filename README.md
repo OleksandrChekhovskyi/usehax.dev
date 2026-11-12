@@ -97,6 +97,33 @@ stay on one row at 360px; narrower screens stack them.
 The star is Octicons' outline star, whose outline sits 0.67 units above the middle of its
 16-unit box; its `viewBox` starts at `-0.67` so it centers on the text like the other icons.
 
+## The manual
+
+`man/` holds hax's man pages as web pages, rendered from the release pinned in
+`tools/hax-version`. The release line under the hero's buttons names the same release, so the
+script writes it too, between the `begin release` and `end release` comments in `index.html`.
+To move to a new release, or to re-render after changing the renderer:
+
+```sh
+tools/make-man.py 0.8.0   # render that release, then pin it
+tools/make-man.py         # re-render the pinned release
+```
+
+The script downloads the release's source tarball, checks it against the release's
+`SHA256SUMS`, and builds its `man` target with meson, so the pages are exactly what that
+release's `man hax` shows, whatever their number or names. Configuring a hax build needs meson,
+ninja, a C compiler, and the libcurl and jansson headers, though only the man pages get built.
+The script then converts the roff to HTML itself. It knows just the requests and escapes hax's
+pages use and stops at anything else, so a release whose pages need something new fails here
+rather than rendering wrong. `--build ../hax/build` renders a local hax build instead, to
+preview unreleased docs; don't commit that.
+
+The layout follows man's own: headings flush left, text indented 7 columns, tags beside their
+text when they fit. Widths are in `ch` so they stay columns — at most 100 to a line — while the
+browser reflows the text. Below 640px every tag takes its own line and the indents shrink.
+Hyphens that roff would not break at (options, paths) are kept on one line, so `--model` never
+splits. Styles live in `man.css`, layered over `style.css`.
+
 ## OAuth client metadata
 
 `hax-mcp.json` is the [Client ID Metadata

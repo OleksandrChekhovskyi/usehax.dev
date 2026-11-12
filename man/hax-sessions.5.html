@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>hax-sessions(5) — hax session files and JSON output</title>
+<meta name="description" content="hax-sessions(5): hax session files and JSON output. Manual page for hax 0.7.0.">
+<link rel="canonical" href="https://usehax.dev/man/hax-sessions.5.html">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="preload" href="../fonts/source-code-pro-latin.woff2" as="font" type="font/woff2"
+      crossorigin>
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../man.css">
+</head>
+<body>
+
+<header><div class="man-bar"><span>HAX-SESSIONS(5)</span><span><a href="./">hax manual</a></span><span>HAX-SESSIONS(5)</span></div></header>
+
+<main class="man-page">
+<section>
+<h2 id="name"><a href="#name">NAME</a></h2>
+<p>hax-sessions <span class="nobr">- </span>hax session files and JSON output</p>
+</section>
+<section>
+<h2 id="description"><a href="#description">DESCRIPTION</a></h2>
+<p>hax records conversations as JSONL — one JSON record per line — and exposes the same records in two places: session files on disk, and the <b>hax <span class="nobr">--j</span>son</b> stream on stdout. This document is the format reference for both.</p>
+<p>The format is versioned (<b>"version": 1</b> in the header) and is a supported read surface for scripts and orchestrators. Fields may be added over time, so readers must ignore keys they do not recognize; existing fields keep their meaning within a version. Records omit absent values rather than writing <b>null</b>.</p>
+</section>
+<section>
+<h2 id="session-files"><a href="#session-files">SESSION FILES</a></h2>
+<p>Sessions live under <b>$XDG_STATE_HOME/hax/sessions/&lt;encoded<span class="nobr">-c</span>wd&gt;/</b> (by default <b>~/.local/state/hax/sessions/...</b>), where <b>&lt;encoded<span class="nobr">-c</span>wd&gt;</b> is a readable slug of the working directory plus a disambiguating hash. Filenames are <b>&lt;timestamp&gt;_&lt;uuid&gt;.jsonl</b>; the UUID is the session id printed by the one-shot banner and accepted by <b><span class="nobr">--r</span>esume</b>. Files are owner-only and are pruned after <b>session_retention_days</b> of inactivity. The same directory holds the working directory's prompt history, the <b>history</b> file behind Up and Ctrl-R; it is not a session and pruning leaves it alone.</p>
+<p>Files are append-only and flushed at each newline, so an in-progress run can be followed with <b>tail <span class="nobr">-f</span></b>; nothing already written is ever rewritten, and <b>/undo</b> appends a record rather than truncating. A crash can leave one partial final line; readers should skip lines that do not parse.</p>
+</section>
+<section>
+<h2 id="record-types"><a href="#record-types">RECORD TYPES</a></h2>
+<p>A line is either a control record, which carries a <b>type</b> key, or a conversation item, which carries <b>kind</b> instead. Readers should ignore record types they do not recognize.</p>
+<h3 id="header-type-session"><a href="#header-type-session">Header (<b>"type": "session"</b>)</a></h3>
+<p>The first line of a file identifies the session:</p>
+<dl style="--tag-width: 13ch">
+<div><dt><b>version</b></dt><dd>Record-format version, currently <b>1</b>.</dd></div>
+<div><dt><b>hax_version</b></dt><dd>The hax build that created the session.</dd></div>
+<div><dt><b>id</b></dt><dd>Session UUID, as used by <b><span class="nobr">--r</span>esume=ID</b>.</dd></div>
+<div><dt><b>timestamp</b></dt><dd>Creation time, UTC.</dd></div>
+<div><dt><b>cwd</b></dt><dd>Directory the session belongs to.</dd></div>
+<div><dt class="wide"><b>provider</b>, <b>model</b>, <b>effort</b>, <b>preset</b></dt><dd>The selection the session started with.</dd></div>
+<div><dt><b>model_label</b></dt><dd>Display name; present only when it differs from <b>model</b>.</dd></div>
+<div><dt class="wide"><b>git_branch</b>, <b>git_commit</b>, <b>git_subject</b></dt><dd>HEAD at session start, when in a repository.</dd></div>
+<div><dt><b>forked_from</b></dt><dd>Source session id on a <b>/fork</b>; the copied items carry <b>inherited</b>.</dd></div>
+</dl>
+<h3 id="selection-type-selection"><a href="#selection-type-selection">Selection (<b>"type": "selection"</b>)</a></h3>
+<p>A complete provider/model/effort/preset snapshot, written when the selection changes mid-session (for example a <b>/model</b> switch). Absent fields mean "unset", not "unchanged".</p>
+<h3 id="undo-type-undo"><a href="#undo-type-undo">Undo (<b>"type": "undo"</b>)</a></h3>
+<p>Written by <b>/undo</b>: <b>keep_user_turns</b> is the number of typed user prompts that remain live. The items after that many prompts, and the <b>turn_boundary</b> before the next one, are no longer part of the conversation but stay in the file. A reader reconstructing the conversation applies undo records in order against the items read so far; the count refers to prompts, not lines, so skipped lines do not shift it.</p>
+<h3 id="user-turn-type-user-turn"><a href="#user-turn-type-user-turn">User turn (<b>"type": "user_turn"</b>)</a></h3>
+<p>Written when a user turn finishes: <b>elapsed_ms</b> is its wall-clock duration, tool execution included.</p>
+<h3 id="items-kind"><a href="#items-kind">Items (<b>"kind": ...</b>)</a></h3>
+<p>Conversation records, in order. <b>kind</b> is one of:</p>
+<dl style="--tag-width: 15ch">
+<div><dt><b>user</b></dt><dd>A user message. Synthetic ones carry an <b>origin</b>.</dd></div>
+<div><dt><b>assistant</b></dt><dd>Assistant message text.</dd></div>
+<div><dt><b>tool_call</b></dt><dd>A requested tool invocation: <b>call_id</b>, <b>tool_name</b>, and <b>arguments</b> (raw JSON as a string).</dd></div>
+<div><dt><b>tool_result</b></dt><dd>The paired result: <b>call_id</b>, <b>output</b>, and optionally <b>images</b>.</dd></div>
+<div><dt><b>reasoning</b></dt><dd>Provider reasoning state (<b>reasoning_json</b>/<b>reasoning_text</b>) with its <b>provider</b>/<b>model</b>; <b>reasoning_field</b> names the Chat Completions field the text streamed in.</dd></div>
+<div><dt><b>turn_boundary</b></dt><dd>Separates provider round-trips ("turns"). The first one precedes the user prompt.</dd></div>
+<div><dt><b>turn_usage</b></dt><dd>Token usage, timing, and cost of one round-trip; see below.</dd></div>
+</dl>
+<p><b>origin</b> marks synthetic records: <b>compact_seed</b> (a compaction summary), <b>continuation</b>, <b>interrupted</b>, <b>skipped</b>, <b>refused</b>, <b>summarized</b>, <b>task_note</b> (a background-task report), and <b>compaction</b> (a <b>turn_usage</b> record for a summarization request rather than an agent turn). Items without <b>origin</b> are ordinary typed or streamed content. <b>inherited: true</b> marks items <b>/fork</b> copied from the source session: context this conversation reads but did not pay for.</p>
+<p>A <b>turn_usage</b> item carries <b>provider</b>, <b>model</b>, and a <b>usage</b> object: token counts (<b>input</b>, <b>output</b>, <b>cached</b>, <b>cache_write</b>, and <b>in_tokens</b> for uncached input), <b>elapsed_ms</b>, a cost breakdown ending in <b>cost_total</b> (<b>cost_estimated: true</b> when derived from catalog prices), and provenance such as <b>served_model</b>, <b>route</b>, and <b>response_id</b>. Unknown values are omitted. One <b>turn_usage</b> record is written per request the provider served: an attempt that died mid-stream and was retried gets its own record ahead of the terminal response's.</p>
+</section>
+<section>
+<h2 id="the-one-shot-json-stream"><a href="#the-one-shot-json-stream">THE ONE-SHOT <b><span class="nobr">--j</span>son</b> STREAM</a></h2>
+<p><b>hax <span class="nobr">--j</span>son</b> runs one-shot (it implies <b><span class="nobr">-p</span></b>) and turns stdout into a live JSONL stream. The stderr banner and stats are omitted — the stream carries them — while errors and warnings still go to stderr. The stream is the run's session records as they are appended, framed by two extra records:</p>
+<ol class="compact">
+<li>A <b>"type": "session"</b> record identifying the run — the header fields above, minus <b>timestamp</b>. <b>id</b> is omitted when recording is disabled; on a resumed run the fields describe this run rather than the original header.</li>
+<li>The conversation items this run appends. A resumed run's prior items are not replayed.</li>
+<li>A closing <b>"type": "result"</b> record:</li>
+</ol>
+<dl style="--tag-width: 16ch">
+<div><dt><b>outcome</b></dt><dd><b>complete</b>, <b>error</b>, <b>interrupted</b>, <b>paused</b>, or <b>max_turns</b>.</dd></div>
+<div><dt><b>text</b></dt><dd>The final assistant text on <b>complete</b>, verbatim — unlike plain output, no trailing newline is appended.</dd></div>
+<div><dt><b>error</b></dt><dd>Provider error message, when the run failed.</dd></div>
+<div><dt><b>turns</b></dt><dd>Provider round-trips used.</dd></div>
+<div><dt><b>elapsed_ms</b></dt><dd>Wall-clock duration of the run.</dd></div>
+<div><dt><b>context_tokens</b></dt><dd>Context size of the last round-trip, when reported.</dd></div>
+<div><dt><b>cost</b></dt><dd>Total spend in USD, with <b>cost_estimated: true</b> when catalog-priced.</dd></div>
+<div><dt><b>session_id</b></dt><dd>Resume handle for <b>hax <span class="nobr">--r</span>esume=ID <span class="nobr">-p</span></b>; with no prompt, the resumed run continues where this one stopped.</dd></div>
+</dl>
+<p><b>interrupted</b> and <b>paused</b> report a stop signal (SIGINT/SIGTERM and SIGUSR1 respectively; see One-shot mode in <a href="hax.1.html"><b>hax</b>(1)</a>). A startup failure can end the stream before any result record, so also treat process exit as terminal. The exit status matches plain <b><span class="nobr">-p</span></b>: 0 on <b>complete</b>, 130 on a signal-caused <b>interrupted</b>, 1 otherwise. When the stream itself becomes unwritable mid-run (the consumer exited, the disk filled), hax stops the run and exits nonzero rather than keep working unobserved.</p>
+<p>Example — watch tool calls and cost from a script, no state-directory knowledge needed:</p>
+<pre>hax --json "run the tests and fix the first failure" |
+    jq 'select(.kind == "tool_call" or .type == "result")'</pre>
+<p>The mock provider shows the stream without credentials: <b>HAX_PROVIDER=mock hax <span class="nobr">--j</span>son hello</b>.</p>
+</section>
+</main>
+
+<footer>
+  <div class="man-bar"><span>hax 0.7.0</span><span>2026-11-12</span><span>HAX-SESSIONS(5)</span></div>
+  <p><a href="../">usehax.dev</a> · <a href="https://github.com/OleksandrChekhovskyi/hax">GitHub</a></p>
+</footer>
+
+</body>
+</html>

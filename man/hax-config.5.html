@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>hax-config(5) — hax configuration file and settings</title>
+<meta name="description" content="hax-config(5): hax configuration file and settings. Manual page for hax 0.7.0.">
+<link rel="canonical" href="https://usehax.dev/man/hax-config.5.html">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="preload" href="../fonts/source-code-pro-latin.woff2" as="font" type="font/woff2"
+      crossorigin>
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../man.css">
+</head>
+<body>
+
+<header><div class="man-bar"><span>HAX-CONFIG(5)</span><span><a href="./">hax manual</a></span><span>HAX-CONFIG(5)</span></div></header>
+
+<main class="man-page">
+<section>
+<h2 id="name"><a href="#name">NAME</a></h2>
+<p>hax-config <span class="nobr">- </span>hax configuration file and settings</p>
+</section>
+<section>
+<h2 id="description"><a href="#description">DESCRIPTION</a></h2>
+<p>Configuration is optional: the interactive pickers work without a file and remember provider/model choices. Add <b>config.json</b> for stable defaults, custom providers, presets, or behavior changes.</p>
+</section>
+<section>
+<h2 id="files-and-resolution"><a href="#files-and-resolution">FILES AND RESOLUTION</a></h2>
+<p>hax follows the XDG Base Directory specification. The table shows the paths used when the corresponding <b>XDG_CONFIG_HOME</b>, <b>XDG_STATE_HOME</b>, or <b>XDG_CACHE_HOME</b> variable is unset.</p>
+<dl style="--tag-width: 7ch">
+<div><dt class="wide">User configuration</dt><dd><b>~/.config/hax/config.json</b></dd></div>
+<div><dt class="wide">Remembered interactive selections</dt><dd><b>~/.local/state/hax/state.json</b></dd></div>
+<div><dt class="wide">Logins made with <b>/login</b></dt><dd><b>~/.local/state/hax/auth.json</b></dd></div>
+<div><dt class="wide">Sessions and prompt history</dt><dd><b>~/.local/state/hax/sessions/&lt;encoded<span class="nobr">-c</span>wd&gt;/</b></dd></div>
+<div><dt class="wide">Model metadata cache</dt><dd><b>~/.cache/hax/catalog.json</b></dd></div>
+</dl>
+<p><b>config.json</b> expresses durable, user-owned intent. It is suitable for a dotfiles repository or a symlink from one, provided secrets remain in environment variables. <b>state.json</b> is machine-local convenience state written by hax when you use the interactive selectors; do not edit or version it. Keeping them separate lets interactive <b>/provider</b> and <b>/model</b> choices persist without rewriting your portable configuration.</p>
+<p>For an ordinary setting, the first defined value wins:</p>
+<pre>current-process override → resumed conversation → environment
+    → state.json → config.json → default</pre>
+<p>The resumed-conversation tier applies to provider, model, effort, and preset. This ensures <b>hax <span class="nobr">-c</span></b> continues on the backend that previously handled the session even when your current default changed. Explicit CLI selection flags still override it.</p>
+<p>Sources behave as follows:</p>
+<ul class="compact">
+<li><b><span class="nobr">--p</span>rovider</b>, <b><span class="nobr">--m</span>odel</b>, <b><span class="nobr">--e</span>ffort</b>, and <b><span class="nobr">--p</span>reset</b> apply only to this process and do not persist. A preset is applied first, then explicit selection flags are layered over it.</li>
+<li><b>/provider</b>, <b>/model</b>, <b>/effort</b>, and <b>/preset</b> affect the current process and save the selection in <b>state.json</b> for later runs.</li>
+<li><b>HAX_*</b> environment variables are useful for per-shell and automated runs. They override saved interactive choices.</li>
+<li><b>config.json</b> should hold durable defaults, provider definitions, and presets. Do not edit <b>state.json</b> by hand.</li>
+</ul>
+<p>In the REPL, <b>/config</b> shows each registered setting's resolved value, source, and description. It also identifies settings that can be changed for the running process:</p>
+<pre>/config                         # pick a setting
+/config theme light             # set a process override
+/config compact.threshold 75
+/config theme default           # clear the process override</pre>
+<p>Provider, model, effort, and preset use their dedicated commands. API keys are displayed only as set or unset. <b>/config</b> tracks only hax's own settings, so a first-party credential variable such as <b>OPENAI_API_KEY</b> authenticates without appearing there. Provider blocks (<b>providers.&lt;id&gt;.*</b>) are not listed either: select a provider with <b>/provider</b>, and define its settings through environment variables or <b>config.json</b>. A specific registered key can still be queried by name, for example <b>/config providers.openai<span class="nobr">-c</span>ompatible.base_url</b>.</p>
+</section>
+<section>
+<h2 id="config-file-format"><a href="#config-file-format">CONFIG FILE FORMAT</a></h2>
+<p><b>config.json</b> is plain JSON without comments or trailing commas. Dotted keys are normally represented as nested objects:</p>
+<pre>{
+  "provider": "openrouter",
+  "model": "anthropic/claude-sonnet-5",
+  "theme": "dark",
+  "compact": {
+    "threshold": 80
+  }
+}</pre>
+<p>Flat dotted keys such as <b>"compact.threshold": 80</b> are also accepted for scalar settings. Keep structured values such as <b>providers</b>, <b>presets</b>, and <b>catalog.models</b> nested for clarity.</p>
+<p>Scalar strings, numbers, and booleans are accepted. Booleans recognize <b>1/0</b>, <b>true/false</b>, <b>yes/no</b>, and <b>on/off</b>, case-insensitively. Durations accept seconds or <b>ms</b>, <b>s</b>, <b>m</b>, and <b>h</b> suffixes. Byte sizes accept plain bytes or <b>k</b> and <b>m</b> suffixes using 1024-base units; token counts (<b>context_limit</b>, catalog <b>limit</b> fields) use decimal <b>k</b> and <b>m</b>, so <b>"272k"</b> means 272000 tokens. Invalid typed values use the setting's default; <b>/config</b> rejects invalid runtime values with an error.</p>
+<p>Keep secrets in environment variables where possible:</p>
+<pre>export OPENAI_API_KEY=...
+export ANTHROPIC_API_KEY=...
+export OPENROUTER_API_KEY=...</pre>
+<p>For a custom provider, use <b>api_key_env</b> to name its credential variable rather than putting the credential itself in JSON.</p>
+</section>
+<section>
+<h2 id="common-configurations"><a href="#common-configurations">COMMON CONFIGURATIONS</a></h2>
+<h3 id="local-openai-compatible-server"><a href="#local-openai-compatible-server">Local OpenAI-compatible server</a></h3>
+<pre>{
+  "provider": "vllm",
+  "model": "Qwen3-30B",
+  "providers": {
+    "vllm": {
+      "display_name": "vLLM",
+      "base_url": "http://127.0.0.1:8000/v1"
+    }
+  }
+}</pre>
+<h3 id="ollama-on-a-different-port"><a href="#ollama-on-a-different-port">Ollama on a different port</a></h3>
+<pre>{
+  "provider": "ollama",
+  "model": "qwen3:8b",
+  "providers": {
+    "ollama": {
+      "base_url": "http://127.0.0.1:11500/v1"
+    }
+  }
+}</pre>
+<h3 id="light-terminal-theme-with-restrained-notifications"><a href="#light-terminal-theme-with-restrained-notifications">Light terminal theme with restrained notifications</a></h3>
+<pre>{
+  "theme": "light",
+  "notify": "off",
+  "display_width": 100
+}</pre>
+</section>
+<section>
+<h2 id="presets"><a href="#presets">PRESETS</a></h2>
+<p>A preset is first of all a name for a favorite provider/model/effort selection — useful when you regularly switch between a daily model, a cheaper alternative, and a stronger model for difficult work. A preset can also become a role by adding a description, system-prompt instructions, and a visual tint. Only presets with a description are advertised to the model for subagent delegation; a favorite that is just a name stays yours alone.</p>
+<p>The easiest way to save a favorite is to select it with <b>/provider</b>, <b>/model</b>, and <b>/effort</b>, then run <b>/preset<span class="nobr">-s</span>ave &lt;name&gt;</b>. Edit <b>config.json</b> when you want to add role-specific fields:</p>
+<pre>{
+  "presets": {
+    "daily": {
+      "description": "favorite everyday model",
+      "provider": "openrouter",
+      "model": "deepseek/deepseek-v4-flash-0731",
+      "tint": "teal"
+    },
+    "review": {
+      "description": "thorough code review",
+      "provider": "codex",
+      "model": "gpt-5.6-sol",
+      "effort": "high",
+      "system_prompt_append": "@prompts/review.md",
+      "tint": "rose"
+    }
+  }
+}</pre>
+<p>Model availability, pricing, and data policies change; treat these IDs as examples and prefer choices shown by your <b>/model</b> picker. Apply a preset with <b>hax daily</b>, <b><span class="nobr">--p</span>reset daily</b>, <b>HAX_PRESET=review</b>, <b>/preset review</b>, or <b>/new review</b>. The bare form must come right after <b>hax</b> and only works for a defined preset name. <b>/preset</b> offers a picker when no name is given. The active preset appears in the banner and <b>/session</b>.</p>
+<p>Preset fields:</p>
+<dl style="--tag-width: 15ch">
+<div><dt><b>provider</b></dt><dd>Required provider id.</dd></div>
+<div><dt><b>model</b></dt><dd>Optional model id; omitted means the provider's own default/discovery.</dd></div>
+<div><dt><b>effort</b></dt><dd>Optional provider-specific reasoning effort.</dd></div>
+<div><dt><b>system_prompt</b></dt><dd>Replace the built-in base prompt. Prefer appending unless replacement is required.</dd></div>
+<div><dt class="wide"><b>system_prompt_append</b></dt><dd>Add role-specific instructions after the base prompt.</dd></div>
+<div><dt><b>tint</b></dt><dd><b>teal</b>, <b>violet</b>, <b>rose</b>, or <b>sage</b>.</dd></div>
+<div><dt><b>description</b></dt><dd>Human-readable purpose. Required for the preset to be offered to the model as a delegation target.</dd></div>
+</dl>
+<p><b>system_prompt</b> and <b>system_prompt_append</b> accept <b>@path</b>; relative paths resolve from the hax config directory, while absolute paths and <b>@~/...</b> work directly. Prefer <b>system_prompt_append</b> so updates to hax's built-in safety and workflow guidance are retained.</p>
+<p>A preset is a complete stance rather than a bag of partial defaults: it replaces the previous preset as a whole, and an explicit provider, model, or effort from a higher-priority source leaves or suppresses it instead of mixing with it. Endpoint and credential settings are not preset fields; define those on a custom provider and point the preset to it.</p>
+<p><b>/preset<span class="nobr">-s</span>ave &lt;name&gt; [tint]</b> writes the current selection to <b>config.json</b> as a preset and activates it. The command preserves other loaded keys but normalizes JSON formatting. Because it rewrites the configuration loaded at startup, do not edit the file concurrently in another window. Existing preset names require confirmation before replacement; their description is retained.</p>
+</section>
+<section>
+<h2 id="setting-reference"><a href="#setting-reference">SETTING REFERENCE</a></h2>
+<p>The tables below cover persistent and environment configuration. <b>/config</b> is the best source for the current binary's resolved values and whether a setting is runtime-tunable. <b>—</b> means unset or provider-dependent.</p>
+<h3 id="selection-and-context"><a href="#selection-and-context">Selection and context</a></h3>
+<dl style="--tag-width: 15ch">
+<div><dt><b>preset</b></dt><dd>Startup preset; an empty environment value disables a config default.<br>Environment: <b>HAX_PRESET</b>. Default: —.</dd></div>
+<div><dt><b>provider</b></dt><dd>Provider id.<br>Environment: <b>HAX_PROVIDER</b>. Default: auto.</dd></div>
+<div><dt><b>model</b></dt><dd>Provider-specific model id.<br>Environment: <b>HAX_MODEL</b>. Default: —.</dd></div>
+<div><dt><b>effort</b></dt><dd>Provider-specific reasoning effort; empty omits it.<br>Environment: <b>HAX_EFFORT</b>. Default: —.</dd></div>
+<div><dt><b>system_prompt</b></dt><dd>Replace the base prompt; <b>@path</b> reads a file; <b>(none)</b> removes the entire system message.<br>Environment: <b>HAX_SYSTEM_PROMPT</b>. Default: built in.</dd></div>
+<div><dt class="wide"><b>system_prompt_append</b></dt><dd>Append text or an <b>@path</b> file to the base prompt.<br>Environment: <b>HAX_SYSTEM_PROMPT_APPEND</b>. Default: —.</dd></div>
+<div><dt><b>no_env</b></dt><dd>Omit the Environment section.<br>Environment: <b>HAX_NO_ENV</b>. Default: off.</dd></div>
+<div><dt><b>no_agents_md</b></dt><dd>Omit discovered <b>AGENTS.md</b> files.<br>Environment: <b>HAX_NO_AGENTS_MD</b>. Default: off.</dd></div>
+<div><dt><b>no_skills</b></dt><dd>Omit skill descriptions.<br>Environment: <b>HAX_NO_SKILLS</b>. Default: off.</dd></div>
+<div><dt><b>no_subagents</b></dt><dd>Omit delegation guidance.<br>Environment: <b>HAX_NO_SUBAGENTS</b>. Default: off.</dd></div>
+<div><dt><b>no_tasks</b></dt><dd>Disable managed background tasks.<br>Environment: <b>HAX_NO_TASKS</b>. Default: off.</dd></div>
+</dl>
+<p><b>(none)</b> for <b>system_prompt</b> is stronger than an empty string: it sends no system message at all. <b><span class="nobr">--r</span>aw</b> is usually clearer when the goal is a prompt-only chat with no tools or context.</p>
+<h3 id="display-and-behavior"><a href="#display-and-behavior">Display and behavior</a></h3>
+<dl style="--tag-width: 16ch">
+<div><dt><b>markdown</b></dt><dd>Render Markdown on terminal output; piped output remains raw.<br>Environment: <b>HAX_MARKDOWN</b>. Default: on.</dd></div>
+<div><dt><b>show_reasoning</b></dt><dd>Display reasoning emitted by the provider; does not enable reasoning.<br>Environment: <b>HAX_SHOW_REASONING</b>. Default: off.</dd></div>
+<div><dt><b>sort_models</b></dt><dd>Sort model picker newest-first (<b>on</b>), keep server order (<b>off</b>), or use provider default (sorted unless the provider opts out).<br>Environment: <b>HAX_SORT_MODELS</b>. Default: <b>auto</b>.</dd></div>
+<div><dt><b>context_limit</b></dt><dd>Override the model context-window size used for display and compaction.<br>Environment: <b>HAX_CONTEXT_LIMIT</b>. Default: auto.</dd></div>
+<div><dt><b>display_width</b></dt><dd><b>auto</b>, <b>terminal</b>, or an exact width of at least 20 columns.<br>Environment: <b>HAX_DISPLAY_WIDTH</b>. Default: <b>auto</b>.</dd></div>
+<div><dt><b>notify</b></dt><dd>Completion notification: <b>auto</b>, <b>bel</b>, <b>osc9</b>, or <b>off</b>.<br>Environment: <b>HAX_NOTIFY</b>. Default: <b>auto</b>.</dd></div>
+<div><dt><b>theme</b></dt><dd><b>auto</b>, <b>dark</b>, <b>light</b>, <b>ansi</b>, or <b>off</b>.<br>Environment: <b>HAX_THEME</b>. Default: <b>auto</b>.</dd></div>
+<div><dt><b>tint</b></dt><dd>Model-output tint: <b>teal</b>, <b>violet</b>, <b>rose</b>, or <b>sage</b>.<br>Environment: <b>HAX_TINT</b>. Default: <b>teal</b>.</dd></div>
+<div><dt><b>keep_awake</b></dt><dd>Best-effort idle-sleep inhibition while a turn runs.<br>Environment: <b>HAX_KEEP_AWAKE</b>. Default: on.</dd></div>
+<div><dt><b>compact.auto</b></dt><dd>Automatically summarize the conversation near the context limit.<br>Environment: <b>HAX_COMPACT_AUTO</b>. Default: on.</dd></div>
+<div><dt class="wide"><b>compact.threshold</b></dt><dd>Context percentage that triggers automatic compaction. It triggers sooner when needed to keep 16k tokens, or a quarter of a small window, free.<br>Environment: <b>HAX_COMPACT_THRESHOLD</b>. Default: <b>85</b>.</dd></div>
+<div><dt><b>max_turns</b></dt><dd>Model round-trips per user turn before hax pauses (interactive) or aborts (one-shot). <b>0</b> is unlimited.<br>Environment: <b>HAX_MAX_TURNS</b>. Default: <b>0</b>.</dd></div>
+</dl>
+<p><b>theme=auto</b> respects <b>NO_COLOR</b>, terminal color support, and <b>COLORFGBG</b> when available. Terminals rarely report a light background reliably, so set <b>light</b> explicitly if auto detection is wrong. <b>theme=ansi</b> uses the terminal's own 16-color palette; identity tints apply only to dark/light themes.</p>
+<h3 id="recording"><a href="#recording">Recording</a></h3>
+<dl style="--tag-width: 12ch">
+<div><dt><b>no_session</b></dt><dd>Skip new sessions and prompt-history writes; auto skips the mock provider.<br>Environment: <b>HAX_NO_SESSION</b>. Default: <b>auto</b>.</dd></div>
+<div><dt class="wide"><b>session_retention_days</b></dt><dd>Remove inactive sessions after N days; <b>0</b> keeps them.<br>Environment: <b>HAX_SESSION_RETENTION_DAYS</b>. Default: <b>30</b>.</dd></div>
+<div><dt><b>transcript</b></dt><dd>Mirror the Ctrl-T transcript to a file.<br>Environment: <b>HAX_TRANSCRIPT</b>. Default: —.</dd></div>
+<div><dt><b>trace</b></dt><dd>Write an HTTP/SSE diagnostic trace.<br>Environment: <b>HAX_TRACE</b>. Default: —.</dd></div>
+</dl>
+<h3 id="model-metadata"><a href="#model-metadata">Model metadata</a></h3>
+<dl style="--tag-width: 17ch">
+<div><dt><b>catalog.url</b></dt><dd>Metadata catalog URL; empty disables fetching.<br>Environment: <b>HAX_CATALOG_URL</b>. Default: models.dev.</dd></div>
+<div><dt><b>catalog.refresh</b></dt><dd>Refresh age; <b>0</b> disables fetching.<br>Environment: <b>HAX_CATALOG_REFRESH</b>. Default: <b>24h</b>.</dd></div>
+</dl>
+<p>hax uses model metadata for context limits, image capability, and estimated spend. It caches models.dev &lt;<a href="https://models.dev/api.json">https://models.dev/api.json</a>&gt; data and refreshes it in the background only when needed: a refresh starts only when a provider with a catalog identity is about to use the data (its first request, or a <b>/model</b> or <b>/effort</b> picker), and only when the cache is older than <b>catalog.refresh</b>. Local providers and custom providers without a <b>catalog_id</b> never cause a fetch. A stale cache remains usable. Set <b>catalog.url</b> empty or <b>catalog.refresh</b> to <b>0</b> to prevent network refreshes; an existing cache may still be read.</p>
+<p>Per-model overrides can be placed under <b>catalog.models</b>, with costs in USD per million tokens:</p>
+<pre>{
+  "catalog": {
+    "models": {
+      "openai": {
+        "example-model": {
+          "cost": {"input": 1.25, "output": 10, "cache_read": 0.125},
+          "limit": {"context": 400000, "output": 128000}
+        }
+      }
+    }
+  }
+}</pre>
+<p>Blocks are keyed by the runtime provider id (the <b>providers.&lt;id&gt;</b> name) or by the models.dev provider key when the two differ; the runtime-id block wins field by field. Configured fields override both the cached snapshot and metadata the provider reports live; the Codex section of <a href="hax-providers.7.html"><b>hax-providers</b>(7)</a> has a worked context-window override, and its Custom providers section covers model API overrides for mixed gateways. A <b>~</b> on displayed spend means the result is estimated from token counts and this metadata; check provider billing for authoritative costs.</p>
+<h3 id="tools-and-transport"><a href="#tools-and-transport">Tools and transport</a></h3>
+<dl style="--tag-width: 18ch">
+<div><dt><b>image_input</b></dt><dd>Auto-detect image support, or force it <b>on</b>/<b>off</b>.<br>Environment: <b>HAX_IMAGE_INPUT</b>. Default: <b>auto</b>.</dd></div>
+<div><dt><b>tool_output_cap</b></dt><dd>Maximum tool-output bytes retained for the model.<br>Environment: <b>HAX_TOOL_OUTPUT_CAP</b>. Default: <b>50k</b>.</dd></div>
+<div><dt><b>bash.timeout</b></dt><dd>Default command timeout before detaching; <b>0</b> disables.<br>Environment: <b>HAX_BASH_TIMEOUT</b>. Default: <b>2m</b>.</dd></div>
+<div><dt><b>bash.timeout_max</b></dt><dd>Maximum timeout a model may request; <b>0</b> removes the cap.<br>Environment: <b>HAX_BASH_TIMEOUT_MAX</b>. Default: <b>30m</b>.</dd></div>
+<div><dt class="wide"><b>bash.timeout_grace</b></dt><dd>SIGTERM-to-SIGKILL grace period.<br>Environment: <b>HAX_BASH_TIMEOUT_GRACE</b>. Default: <b>2s</b>.</dd></div>
+<div><dt class="wide"><b>bash.background_yield</b></dt><dd>Initial output window before explicit backgrounding detaches.<br>Environment: <b>HAX_BASH_BACKGROUND_YIELD</b>. Default: <b>5s</b>.</dd></div>
+<div><dt><b>bash.shell</b></dt><dd>Shell executable used by the bash tool.<br>Environment: <b>HAX_BASH_SHELL</b>. Default: bash/sh.</dd></div>
+<div><dt><b>task.wait_timeout</b></dt><dd>Default wait for a background task.<br>Environment: <b>HAX_TASK_WAIT_TIMEOUT</b>. Default: <b>10m</b>.</dd></div>
+<div><dt><b>task.max_running</b></dt><dd>Maximum concurrent background tasks, up to 64.<br>Environment: <b>HAX_TASK_MAX_RUNNING</b>. Default: <b>32</b>.</dd></div>
+<div><dt><b>http.max_retries</b></dt><dd>Additional retries for transient HTTP failures.<br>Environment: <b>HAX_HTTP_MAX_RETRIES</b>. Default: <b>4</b>.</dd></div>
+<div><dt><b>http.retry_base</b></dt><dd>Initial retry backoff.<br>Environment: <b>HAX_HTTP_RETRY_BASE</b>. Default: <b>1s</b>.</dd></div>
+<div><dt><b>http.idle_timeout</b></dt><dd>Streaming silence before failure; <b>0</b> disables.<br>Environment: <b>HAX_HTTP_IDLE_TIMEOUT</b>. Default: <b>10m</b>.</dd></div>
+</dl>
+<p>When <b>no_tasks</b> is on, reaching <b>bash.timeout</b> kills the command instead of detaching it. Standard <b>CURL_CA_BUNDLE</b>, <b>SSL_CERT_FILE</b>, and <b>SSL_CERT_DIR</b> variables can override TLS certificate lookup.</p>
+<h3 id="provider-settings"><a href="#provider-settings">Provider settings</a></h3>
+<p>Every provider reads settings only from its own <b>providers.&lt;id&gt;</b> block; nothing bleeds between providers. Most shipped hosted providers, such as <b>openai</b> and <b>deepseek</b>, pin their endpoint, protocol, and credential variable: <b>base_url</b> and <b>api</b> in their blocks warn and are ignored, so no setting can redirect their key or change what it speaks. Their other advanced fields (the same ones custom providers accept) are honored but rarely needed; a different endpoint is a custom provider, not a tweak. Codex is pinned the same way, and its credentials come from the ChatGPT login made with <b>/login</b> rather than a key, so <b>api_key</b> and <b>api_key_env</b> in its block warn and are ignored.</p>
+<p>The shipped <b>openai<span class="nobr">-c</span>ompatible</b> and <b>anthropic<span class="nobr">-c</span>ompatible</b> providers are configured the same way — through their own <b>providers.&lt;name&gt;</b> blocks — and additionally bind environment variables to those keys so a one-off endpoint needs no config file.</p>
+<p>Keys in the <b>providers.openai<span class="nobr">-c</span>ompatible</b> block:</p>
+<dl style="--tag-width: 18ch">
+<div><dt><b>base_url</b></dt><dd>Endpoint; required.<br>Environment: <b>HAX_OPENAI_BASE_URL</b>. Default: —.</dd></div>
+<div><dt><b>api_key</b></dt><dd>Bearer token. Does not inherit <b>OPENAI_API_KEY</b>.<br>Environment: <b>HAX_OPENAI_API_KEY</b>. Default: —.</dd></div>
+<div><dt><b>display_name</b></dt><dd>Banner and picker name.<br>Environment: <b>HAX_OPENAI_DISPLAY_NAME</b>. Default: —.</dd></div>
+<div><dt><b>api</b></dt><dd><b>chat</b> (Chat Completions) or <b>responses</b>.<br>Environment: <b>HAX_OPENAI_API</b>. Default: <b>chat</b>.</dd></div>
+<div><dt><b>reasoning_format</b></dt><dd>Effort request shape: <b>flat</b> or <b>nested</b>.<br>Environment: <b>HAX_OPENAI_REASONING_FORMAT</b>. Default: <b>flat</b>.</dd></div>
+<div><dt class="wide"><b>reasoning_roundtrip</b></dt><dd>Replay reasoning text: <b>auto</b>, <b>off</b>, or a field name.<br>Environment: <b>HAX_OPENAI_REASONING_ROUNDTRIP</b>. Default: <b>auto</b>.</dd></div>
+<div><dt class="wide"><b>reasoning_required</b></dt><dd>Send the reasoning field on every assistant message, even empty; <b>auto</b> follows the catalog per model.<br>Environment: <b>HAX_OPENAI_REASONING_REQUIRED</b>. Default: <b>auto</b>.</dd></div>
+<div><dt><b>send_cache_key</b></dt><dd>Send a stable prompt-cache key.<br>Environment: <b>HAX_OPENAI_SEND_CACHE_KEY</b>. Default: <b>auto</b>.</dd></div>
+<div><dt><b>request_cost</b></dt><dd>Request provider-specific per-response cost data.<br>Environment: <b>HAX_OPENAI_REQUEST_COST</b>. Default: <b>auto</b>.</dd></div>
+<div><dt><b>cache</b></dt><dd>Send explicit prompt-cache breakpoints.<br>Environment: <b>HAX_OPENAI_CACHE</b>. Default: <b>auto</b>.</dd></div>
+<div><dt><b>cache_ttl</b></dt><dd>Cache TTL: <b>5m</b> or <b>1h</b>.<br>Environment: <b>HAX_OPENAI_CACHE_TTL</b>. Default: <b>1h</b>.</dd></div>
+</dl>
+<p>Leave cache and cost controls on <b>auto</b> unless the endpoint documents support — the correct behavior varies by provider and model.</p>
+<p>Keys in the <b>providers.anthropic<span class="nobr">-c</span>ompatible</b> block:</p>
+<dl style="--tag-width: 17ch">
+<div><dt><b>base_url</b></dt><dd>Endpoint; required.<br>Environment: <b>HAX_ANTHROPIC_BASE_URL</b>. Default: —.</dd></div>
+<div><dt><b>api_key</b></dt><dd><b>x<span class="nobr">-a</span>pi<span class="nobr">-k</span>ey</b> token. Does not inherit <b>ANTHROPIC_API_KEY</b>.<br>Environment: <b>HAX_ANTHROPIC_API_KEY</b>. Default: —.</dd></div>
+<div><dt><b>display_name</b></dt><dd>Banner and picker name.<br>Environment: <b>HAX_ANTHROPIC_DISPLAY_NAME</b>. Default: —.</dd></div>
+<div><dt><b>max_tokens</b></dt><dd>Maximum output including thinking; clamped to known model limits.<br>Environment: <b>HAX_ANTHROPIC_MAX_TOKENS</b>. Default: model cap.</dd></div>
+<div><dt><b>thinking_mode</b></dt><dd><b>auto</b> follows model metadata; <b>prefer<span class="nobr">-a</span>daptive</b> also assumes adaptive for models the catalog lacks; <b>adaptive</b>, <b>budget</b>, and <b>off</b> pin. Selecting an effort makes an unpinned mode adaptive.<br>Environment: <b>HAX_ANTHROPIC_THINKING_MODE</b>. Default: <b>auto</b>.</dd></div>
+<div><dt><b>thinking_budget</b></dt><dd>Budget-mode thinking tokens.<br>Environment: <b>HAX_ANTHROPIC_THINKING_BUDGET</b>. Default: max minus 1.</dd></div>
+<div><dt><b>cache</b></dt><dd>Send prompt-cache breakpoints; <b>off</b> for endpoints that reject them.<br>Environment: <b>HAX_ANTHROPIC_CACHE</b>. Default: <b>auto</b>.</dd></div>
+<div><dt><b>cache_ttl</b></dt><dd>Cache TTL: <b>5m</b> or <b>1h</b>.<br>Environment: <b>HAX_ANTHROPIC_CACHE_TTL</b>. Default: <b>1h</b>.</dd></div>
+<div><dt><b>version</b></dt><dd>API version header.<br>Environment: <b>HAX_ANTHROPIC_VERSION</b>. Default: <b>2023<span class="nobr">-0</span>6<span class="nobr">-0</span>1</b>.</dd></div>
+</dl>
+<p>When model metadata has no output limit, <b>max_tokens</b> falls back internally to 32000.</p>
+<h3 id="provider-specific-and-development-settings"><a href="#provider-specific-and-development-settings">Provider-specific and development settings</a></h3>
+<dl style="--tag-width: 7ch">
+<div><dt class="wide"><b>providers.llamacpp.base_url</b></dt><dd>Full llama-server URL; overrides the port.<br>Environment: <b>HAX_LLAMACPP_BASE_URL</b>. Default: —.</dd></div>
+<div><dt class="wide"><b>providers.llamacpp.api_key</b></dt><dd>Bearer token when llama-server uses <b><span class="nobr">--a</span>pi<span class="nobr">-k</span>ey</b>.<br>Environment: <b>HAX_LLAMACPP_API_KEY</b>. Default: —.</dd></div>
+<div><dt class="wide"><b>providers.llamacpp.port</b></dt><dd>llama-server port when no base URL is set.<br>Environment: <b>HAX_LLAMACPP_PORT</b>. Default: <b>9931</b>.</dd></div>
+<div><dt class="wide"><b>providers.mock.script</b></dt><dd>Mock-provider script path.<br>Environment: <b>HAX_MOCK_SCRIPT</b>. Default: —.</dd></div>
+</dl>
+<p>Custom provider blocks are documented in <a href="hax-providers.7.html"><b>hax-providers</b>(7)</a>.</p>
+</section>
+</main>
+
+<footer>
+  <div class="man-bar"><span>hax 0.7.0</span><span>2026-11-12</span><span>HAX-CONFIG(5)</span></div>
+  <p><a href="../">usehax.dev</a> · <a href="https://github.com/OleksandrChekhovskyi/hax">GitHub</a></p>
+</footer>
+
+</body>
+</html>

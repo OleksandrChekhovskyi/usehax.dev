@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>hax(1) — minimalist, terminal-native coding agent</title>
+<meta name="description" content="hax(1): minimalist, terminal-native coding agent. Manual page for hax 0.7.0.">
+<link rel="canonical" href="https://usehax.dev/man/hax.1.html">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="preload" href="../fonts/source-code-pro-latin.woff2" as="font" type="font/woff2"
+      crossorigin>
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../man.css">
+</head>
+<body>
+
+<header><div class="man-bar"><span>HAX(1)</span><span><a href="./">hax manual</a></span><span>HAX(1)</span></div></header>
+
+<main class="man-page">
+<section>
+<h2 id="name"><a href="#name">NAME</a></h2>
+<p>hax <span class="nobr">- </span>minimalist, terminal-native coding agent</p>
+</section>
+<section>
+<h2 id="synopsis"><a href="#synopsis">SYNOPSIS</a></h2>
+<p><b>hax</b> [<i>preset</i>] [<i>option</i>...]<br><b>hax</b> [<i>preset</i>] <b><span class="nobr">-p</span></b> [<i>option</i>...] [<i>prompt</i>...]</p>
+</section>
+<section>
+<h2 id="description"><a href="#description">DESCRIPTION</a></h2>
+<p><b>hax</b> is a coding agent for the terminal. It sends your prompt to a language model along with context about your environment and project: the working directory, platform and shell, useful command-line programs, <b>AGENTS.md</b> instructions, and available skills. It then runs the tools the model calls — reading, editing, and writing files and executing shell commands — and feeds each result back, until the model replies without calling another tool.</p>
+<p>Run hax from the directory you want it to work in. Sessions, project instructions, file completion, and the environment shown to the model are all based on the current directory.</p>
+</section>
+<section>
+<h2 id="workflow"><a href="#workflow">WORKFLOW</a></h2>
+<ol class="compact">
+<li>Start <b>hax</b> in the repository and choose a provider/model with <b>/provider</b> if needed.</li>
+<li>State the goal, constraints, and how the result should be verified. Mention relevant files with <b>@path</b> rather than pasting large files into the prompt.</li>
+<li>Let hax inspect the project before prescribing an implementation. Put durable build, test, formatting, and safety rules in <b>AGENTS.md</b>.</li>
+<li>Press Esc once when you want to pause after the current step and steer. Use Esc twice only when the current model request or command must stop immediately.</li>
+<li>Review the diff and validation results before accepting the work. hax has no per-command approval prompts and is not a security boundary; use OS-level isolation for untrusted work.</li>
+</ol>
+</section>
+<section>
+<h2 id="options"><a href="#options">OPTIONS</a></h2>
+<p>With no arguments, hax starts the interactive REPL:</p>
+<pre>hax                              # interactive
+hax -p "fix the failing test"    # one-shot
+printf "explain x" | hax -p      # one-shot prompt from stdin
+hax -c                           # continue the latest session here
+hax --resume                     # pick a session for this directory
+hax --resume=ID -p "continue"    # resume non-interactively</pre>
+<dl style="--tag-width: 17ch">
+<div><dt><b><span class="nobr">-p</span></b>, <b><span class="nobr">--p</span>rint</b></dt><dd>Run to completion and print the final assistant message to stdout.</dd></div>
+<div><dt><b><span class="nobr">--j</span>son</b></dt><dd>One-shot (implies <b><span class="nobr">-p</span></b>) with stdout as JSON-line conversation records, closed by a <b>result</b> record.</dd></div>
+<div><dt><b><span class="nobr">-c</span></b>, <b><span class="nobr">--c</span>ontinue</b></dt><dd>Resume the newest session for the current directory.</dd></div>
+<div><dt><b><span class="nobr">--r</span>esume[=ID]</b></dt><dd>Pick a session, or resume an id/unique prefix. The id form works with <b><span class="nobr">-p</span></b>; without a prompt it continues the run.</dd></div>
+<div><dt><b><span class="nobr">--n</span>o<span class="nobr">-s</span>ession</b></dt><dd>Do not record this run or add its prompts to persistent recall.</dd></div>
+<div><dt><b><span class="nobr">--r</span>aw</b></dt><dd>Send only the prompt: no system/context sections and no tools.</dd></div>
+<div><dt><b><span class="nobr">--b</span>are</b></dt><dd>Keep the base prompt, environment, and tools, but omit project/delegation context.</dd></div>
+<div><dt><b><span class="nobr">--p</span>rovider=NAME</b></dt><dd>Select a provider for this run.</dd></div>
+<div><dt><b><span class="nobr">--m</span>odel=ID</b></dt><dd>Select a model for this run.</dd></div>
+<div><dt><b><span class="nobr">--e</span>ffort=LEVEL</b></dt><dd>Select reasoning effort for this run.</dd></div>
+<div><dt><b><span class="nobr">--p</span>reset=NAME</b></dt><dd>Apply a named preset; explicit provider/model/effort flags still win. <b>hax NAME</b> is a shortcut for it.</dd></div>
+<div><dt><b><span class="nobr">-h</span></b>, <b><span class="nobr">--h</span>elp</b></dt><dd>Show current CLI help.</dd></div>
+<div><dt><b><span class="nobr">-v</span></b>, <b><span class="nobr">--v</span>ersion</b></dt><dd>Show the version.</dd></div>
+</dl>
+<p>A picker needs a terminal, so use <b><span class="nobr">--r</span>esume=ID</b> rather than bare <b><span class="nobr">--r</span>esume</b> with <b><span class="nobr">-p</span></b>. <b><span class="nobr">--r</span>aw</b> and <b><span class="nobr">--b</span>are</b> still record the conversation; combine either with <b><span class="nobr">--n</span>o<span class="nobr">-s</span>ession</b> for a disposable run.</p>
+<h3 id="one-shot-mode"><a href="#one-shot-mode">One-shot mode</a></h3>
+<p>In one-shot mode, positional arguments are joined with spaces. With no arguments, a non-terminal stdin becomes the prompt. The final answer goes to stdout; the provider banner, usage stats, errors, and resume hint go to stderr. This makes <b>hax <span class="nobr">-p</span></b> safe to pipe without losing diagnostics:</p>
+<pre>answer=$(hax -p "summarize the public API")
+hax -p "produce JSON only" &gt;result.json 2&gt;run.log</pre>
+<p>For orchestrators and scripts that want to observe a run as it happens — turns, tool calls, cost — <b><span class="nobr">--j</span>son</b> (which implies <b><span class="nobr">-p</span></b>) turns stdout into a JSONL event stream: the run's session records live as they are appended, closed by a <b>result</b> record with the outcome, final text, usage, and the session id for a follow-up <b><span class="nobr">--r</span>esume=ID <span class="nobr">-p</span></b>. The stderr banner and stats are omitted; errors and warnings still go there. The records are described in <a href="hax-sessions.5.html"><b>hax-sessions</b>(5)</a>.</p>
+<pre>hax --json "fix the failing test" |
+    jq 'select(.kind == "tool_call" or .type == "result")'</pre>
+<p>A one-shot run is unlimited by default; set <b>max_turns</b> to abort after that many provider round-trips.</p>
+<p>A one-shot run responds to signals the way the REPL responds to Esc: SIGUSR1 pauses cleanly after the current step, or at once if the model has not started answering (outcome <b>paused</b>), and SIGINT (Ctrl-C) or SIGTERM interrupts at once, saving completed work (outcome <b>interrupted</b>, exit status 130); a second signal kills the process. The session stays resumable: <b>hax <span class="nobr">--r</span>esume=ID <span class="nobr">-p</span></b> without a prompt continues where the run stopped, and a new prompt steers it instead.</p>
+</section>
+<section>
+<h2 id="repl-commands"><a href="#repl-commands">REPL COMMANDS</a></h2>
+<p>Type <b>/help</b> for the authoritative live list.</p>
+<dl style="--tag-width: 18ch">
+<div><dt><b>/new [preset]</b></dt><dd>Start a fresh conversation, optionally with a preset. <b>/clear</b> is an alias.</dd></div>
+<div><dt><b>/resume</b></dt><dd>Pick a past session for this directory.</dd></div>
+<div><dt><b>/fork [n]</b></dt><dd>Create a new session before an earlier prompt; <b>/fork 0</b> clones the current tip.</dd></div>
+<div><dt><b>/undo [n]</b></dt><dd>Roll the conversation back to before an earlier prompt.</dd></div>
+<div><dt><b>/provider [id]</b></dt><dd>Switch provider.</dd></div>
+<div><dt><b>/model [id]</b></dt><dd>Switch the current provider's model.</dd></div>
+<div><dt><b>/effort [level]</b></dt><dd>Set reasoning effort, when the model supports it.</dd></div>
+<div><dt><b>/preset [name]</b></dt><dd>Apply a config-defined preset.</dd></div>
+<div><dt class="wide"><b>/preset<span class="nobr">-s</span>ave &lt;name&gt; [tint]</b></dt><dd>Save the current provider/model/effort as a preset.</dd></div>
+<div><dt class="wide"><b>/config [key [value]]</b></dt><dd>Inspect settings or change one for this process.</dd></div>
+<div><dt><b>/compact [focus]</b></dt><dd>Summarize older context, optionally emphasizing a focus.</dd></div>
+<div><dt><b>/copy</b></dt><dd>Copy the latest assistant response.</dd></div>
+<div><dt class="wide"><b>/tasks [kill &lt;id&gt;... | kill all]</b></dt><dd>List or stop background tasks.</dd></div>
+<div><dt><b>/session</b></dt><dd>Show the session's selection and usage totals.</dd></div>
+<div><dt><b>/usage</b></dt><dd>Query provider account/subscription usage when supported.</dd></div>
+<div><dt><b>/login [provider]</b></dt><dd>Log in to a provider account with a hax-managed token (ChatGPT/codex).</dd></div>
+<div><dt class="wide"><b>/logout [provider]</b></dt><dd>Revoke and remove a hax-managed login.</dd></div>
+<div><dt><b>/help</b></dt><dd>List commands and keyboard shortcuts.</dd></div>
+</dl>
+<p>Without an argument, <b>/provider</b>, <b>/model</b>, and <b>/effort</b> open pickers, and the provider and model pickers continue to the settings that depend on them. With an argument they switch directly: <b>/provider &lt;id&gt;</b> starts on the provider's default model, or none until <b>/model</b> picks one, and <b>/model &lt;id&gt;</b> keeps the current effort where the new model allows it. Model ids complete from the provider's model list, fetched in the background; where that isn't available, open the <b>/model</b> picker once.</p>
+<p>Prefer <b>/fork</b> when trying an alternative: the original session stays intact. <b>/undo</b> has no redo; the removed user turns still count toward the session's usage totals.</p>
+</section>
+<section>
+<h2 id="keyboard-shortcuts"><a href="#keyboard-shortcuts">KEYBOARD SHORTCUTS</a></h2>
+<p>The editor supports common readline-style movement and history keys. Notable hax bindings:</p>
+<dl class="compact" style="--tag-width: 13ch">
+<div><dt>Enter</dt><dd>Submit; at a paused empty prompt, continue without adding a message.</dd></div>
+<div><dt>Shift-Enter</dt><dd>Insert a newline if the terminal sends LF for it.</dd></div>
+<div><dt>Up / Down</dt><dd>Recall previous/next prompts.</dd></div>
+<div><dt>Ctrl-R</dt><dd>Search prompt history.</dd></div>
+<div><dt>Esc</dt><dd>Pause after the current step so you can steer.</dd></div>
+<div><dt>Esc Esc</dt><dd>Interrupt the model or running tool immediately.</dd></div>
+<div><dt>Ctrl-C</dt><dd>Clear the current prompt; twice on an empty prompt quits.</dd></div>
+<div><dt>Ctrl-D</dt><dd>Quit on an empty prompt.</dd></div>
+<div><dt>Ctrl-L</dt><dd>Clear the screen and redraw the prompt.</dd></div>
+<div><dt>Ctrl-G</dt><dd>Edit the prompt in <b>$VISUAL</b> or <b>$EDITOR</b>.</dd></div>
+<div><dt>Ctrl-O</dt><dd>Open the rendered conversation in <b>$PAGER</b>.</dd></div>
+<div><dt>Ctrl-T</dt><dd>Open the model-facing transcript in <b>$PAGER</b>.</dd></div>
+<div><dt>Ctrl-V</dt><dd>Paste an image, or clipboard text when no image is available.</dd></div>
+<div><dt>Tab</dt><dd>Complete a <b>/</b> command name or argument.</dd></div>
+<div><dt><b>@</b> + Tab</dt><dd>Choose a project file with <b>fzf</b>.</dd></div>
+</dl>
+<p>Ctrl-O is the best view for reviewing what happened. Ctrl-T includes the system prompt, tool schemas, model-visible tool calls/results, and post-compaction context; use it when diagnosing why the model behaved a certain way. Both default to <b>less <span class="nobr">-R</span></b> when <b>$PAGER</b> is unset.</p>
+</section>
+<section>
+<h2 id="project-instructions-and-context"><a href="#project-instructions-and-context">PROJECT INSTRUCTIONS AND CONTEXT</a></h2>
+<p>Unless <b><span class="nobr">--r</span>aw</b> is used, hax gives the model:</p>
+<ol class="compact">
+<li>the built-in base prompt, plus configured prompt additions;</li>
+<li>an Environment section with the working directory, platform, shell, model, Git root, and useful command-line tools;</li>
+<li>discovered <b>AGENTS.md</b> instructions and skill descriptions; and</li>
+<li>tools for reading, editing, writing, and running commands.</li>
+</ol>
+<p><b>AGENTS.md</b> is intended for stable instructions, not task-specific prompts. Useful contents include:</p>
+<ul class="compact">
+<li>build, test, lint, and formatting commands;</li>
+<li>where important modules live;</li>
+<li>project naming and structure conventions;</li>
+<li>commands or files that must not be changed;</li>
+<li>the expected validation before work is considered complete.</li>
+</ul>
+<p>hax loads a global <b>~/.config/hax/AGENTS.md</b> first. In a Git worktree, it then loads files from the repository root down to the current directory, allowing narrower rules to follow broader ones. Outside Git, it considers only <b>./AGENTS.md</b>.</p>
+<p>Skills are discovered at <b>&lt;dir&gt;/.agents/skills/&lt;name&gt;/SKILL.md</b>, searched in this order:</p>
+<ol class="compact">
+<li>the current directory, then each parent up to the repository root (outside Git, only the current directory);</li>
+<li><b>~/.config/hax/skills/</b>, for skills meant only for hax;</li>
+<li><b>~/.agents/skills/</b>, the cross-agent location other tools install into and read from.</li>
+</ol>
+<p>The directory name is the skill's name, and the first match for a name wins, so a nearer directory shadows a wider one. hax only reads <b>~/.agents/skills</b> and never writes to it. The model sees each skill's name and the <b>description</b> from the YAML front matter that opens its <b>SKILL.md</b>, and reads the whole file when a task matches, so the description should say when to use the skill. A skill should explain when and how to use a CLI or repeatable workflow; project policy usually belongs in <b>AGENTS.md</b> instead.</p>
+<p>Use <b><span class="nobr">--b</span>are</b> for a task that needs tools but should not receive project instructions, skills, or subagent guidance. Use <b><span class="nobr">--r</span>aw</b> only when you want a plain model chat with no tools. Individual context sections can also be turned off with the <b>no_*</b> settings in <a href="hax-config.5.html"><b>hax-config</b>(5)</a>.</p>
+</section>
+<section>
+<h2 id="files-and-images"><a href="#files-and-images">FILES AND IMAGES</a></h2>
+<p>Mention a file as ordinary prompt text, for example <b>@src/main.c</b>. With <b>fzf</b> installed, type an <b>@</b><span class="nobr">-p</span>refixed fragment and press Tab to search project files. In a Git repository the picker includes tracked and untracked-but-not-ignored files. <b>@../</b>, <b>@~/</b>, and absolute prefixes search from the named directory. Selecting a file inserts its path; the model reads it only if needed.</p>
+<p>Ctrl-V copies a clipboard image to a temporary file and inserts its path. On Linux and the BSDs this requires <b>wl<span class="nobr">-p</span>aste</b> (Wayland) or <b>xclip</b> (X11); macOS works without an extra utility. If no image is present, Ctrl-V pastes text. Image understanding also depends on the selected model/provider; hax detects support when metadata is available, and <b>image_input</b> can override detection.</p>
+</section>
+<section>
+<h2 id="sessions-and-prompt-history"><a href="#sessions-and-prompt-history">SESSIONS AND PROMPT HISTORY</a></h2>
+<p>Non-empty conversations are recorded as JSONL session files under:</p>
+<pre>~/.local/state/hax/sessions/&lt;encoded-cwd&gt;/</pre>
+<p>Sessions are scoped to the current directory. <b><span class="nobr">-c</span></b>, <b><span class="nobr">--r</span>esume</b>, and <b>/resume</b> therefore list the sessions for where hax is running, not every repository. Sessions inactive for 30 days are removed by default; set <b>session_retention_days</b> to another value or <b>0</b> to keep them indefinitely. The file format is documented in <a href="hax-sessions.5.html"><b>hax-sessions</b>(5)</a> and is safe to read from scripts.</p>
+<p>Prompt history (Up, Ctrl-R) is scoped the same way: each directory keeps its own <b>history</b> file beside its session files, so recall stays within the project.</p>
+<p>Resuming restores the provider, model, effort, and preset last used by that conversation. A CLI selection flag deliberately overrides the restored choice:</p>
+<pre>hax --resume=ID --model=other-model
+hax --resume=ID --preset=review</pre>
+<p>The new selection is recorded in the resumed session. If its old provider or preset is unavailable, hax reports the problem rather than silently choosing another backend.</p>
+<p><b><span class="nobr">--n</span>o<span class="nobr">-s</span>ession</b> (or <b>no_session</b>) prevents new session and prompt-history writes. It does not hide existing sessions or disable prompt recall.</p>
+</section>
+<section>
+<h2 id="pausing-and-steering"><a href="#pausing-and-steering">PAUSING AND STEERING</a></h2>
+<p>The first Esc requests a clean pause. Work already in flight normally finishes, including tool calls and compaction, and hax returns to a prompt before the next model request. If the compaction ran for a message you just sent, the message returns to the prompt unsent. At that prompt:</p>
+<ul class="compact">
+<li>press Enter on an empty line to continue;</li>
+<li>type a message to add new direction before the next model request; or</li>
+<li>use commands such as <b>/model</b>, <b>/compact</b>, or <b>/session</b> before continuing.</li>
+</ul>
+<p>Esc again requests an immediate interrupt. Answer text already shown and completed tool activity remain visible, but unfinished reasoning is discarded so it cannot confuse the next request. If the model had not yet produced answer text or a tool call, the conversation is left unchanged; press Enter on an empty line to retry. <b>max_turns</b> provides the same kind of periodic check-in after a configured number of model round-trips. In one-shot mode, SIGUSR1 and SIGINT request the same pause and interrupt from outside; see One-shot mode.</p>
+<p>Resuming an interrupted conversation (<b><span class="nobr">--r</span>esume</b>, <b><span class="nobr">-c</span></b>, <b>/resume</b>) offers the same empty-Enter continue at the first prompt.</p>
+</section>
+<section>
+<h2 id="background-tasks-and-delegation"><a href="#background-tasks-and-delegation">BACKGROUND TASKS AND DELEGATION</a></h2>
+<p>Long-running commands may detach into managed background tasks instead of being killed at the bash timeout. <b>/tasks</b> shows them. The model can wait for a task, collect its output, or stop it; completed tasks are reported without polling. Tasks belong to the conversation and are stopped when you leave it. In one-shot mode, tasks not awaited before the final answer are stopped.</p>
+<p>Set <b>no_tasks</b> to disable this behavior and make command timeouts kill the command. Related timeout and concurrency settings are listed under Tools and transport in <a href="hax-config.5.html"><b>hax-config</b>(5)</a>.</p>
+<p>When explicitly asked to use subagents, hax can run additional <b>hax <span class="nobr">-p</span></b> processes as background tasks. They inherit the current provider/model/effort by default. Presets with a <b>description</b> are advertised to the model as named roles; favorite-only presets remain private picker shortcuts. Keep delegation for independent work that benefits from parallel context — ordinary small tasks are faster and cheaper in one conversation.</p>
+</section>
+<section>
+<h2 id="context-compaction-and-usage"><a href="#context-compaction-and-usage">CONTEXT, COMPACTION, AND USAGE</a></h2>
+<p>After a turn, hax shows elapsed time, current context use, and spend when the provider or model metadata can supply it. A <b>~</b> marks estimated cost. <b>/session</b> shows the conversation's totals, including undone user turns and retried requests, with a token row per model when models were switched; a resumed session shows the same totals. <b>/usage</b> asks the provider for account-level usage when supported. One-shot runs put equivalent stats on stderr.</p>
+<p>Automatic compaction summarizes the older part of the conversation as it nears a known context window: at 85%, or earlier on a small window to leave room for the summary. It runs only when the conversation goes on, so a conversation you leave is never summarized for nothing. Use <b>/compact</b> earlier when the conversation has accumulated obsolete exploration, optionally naming what the summary must preserve. Manual compaction works even when the model's context limit is unknown.</p>
+<p>If the conversation outgrows the context window, even one whose size hax does not know, hax compacts it and carries on; with automatic compaction off, <b>/compact</b> recovers it. A conversation too large to summarize whole is shortened first, oldest detail first, so restate anything from early on that still matters. If hax does not recognize a server's context-overflow error, add its wording to the provider's <b>overflow_phrases</b> setting (see <a href="hax-providers.7.html"><b>hax-providers</b>(7)</a>).</p>
+<p>After three automatic compactions fail with none succeeding in between, hax stops trying and says so. A successful <b>/compact</b>, a change of provider, model, effort, or any <b>/config</b> setting, <b>/undo</b>, <b>/fork</b>, or a new conversation lets it try again.</p>
+<p>For local servers, configure a context window large enough for the system prompt, project context, conversation, and response. A small server-side context often appears as truncated answers rather than a hax error; see the provider-specific notes in <a href="hax-providers.7.html"><b>hax-providers</b>(7)</a>.</p>
+</section>
+<section>
+<h2 id="environment"><a href="#environment">ENVIRONMENT</a></h2>
+<p>Every setting has a <b>HAX_*</b> variable, listed in <a href="hax-config.5.html"><b>hax-config</b>(5)</a>; those override saved choices and <b>config.json</b>. Variables hax reads beyond its own settings:</p>
+<dl style="--tag-width: 16ch">
+<div><dt class="wide"><b>OPENAI_API_KEY</b>, <b>ANTHROPIC_API_KEY</b>, <b>OPENROUTER_API_KEY</b>, <b>OPENCODE_API_KEY</b>, <b>DEEPSEEK_API_KEY</b></dt><dd>Credentials for the hosted providers; see <a href="hax-providers.7.html"><b>hax-providers</b>(7)</a>.</dd></div>
+<div><dt><b>VISUAL</b>, <b>EDITOR</b></dt><dd>Editor for Ctrl-G, in that order of preference.</dd></div>
+<div><dt><b>PAGER</b></dt><dd>Pager for Ctrl-O and Ctrl-T; <b>less <span class="nobr">-R</span></b> when unset.</dd></div>
+<div><dt><b>NO_COLOR</b></dt><dd>Disables color under the default <b>theme=auto</b>.</dd></div>
+<div><dt class="wide"><b>XDG_CONFIG_HOME</b>, <b>XDG_STATE_HOME</b>, <b>XDG_CACHE_HOME</b></dt><dd>Base directories for the files below.</dd></div>
+<div><dt class="wide"><b>CURL_CA_BUNDLE</b>, <b>SSL_CERT_FILE</b>, <b>SSL_CERT_DIR</b></dt><dd>TLS certificate lookup.</dd></div>
+</dl>
+</section>
+<section>
+<h2 id="files"><a href="#files">FILES</a></h2>
+<p>Paths are shown for unset <b>XDG_*</b> variables.</p>
+<dl style="--tag-width: 7ch">
+<div><dt class="wide"><b>~/.config/hax/config.json</b></dt><dd>User configuration; see <a href="hax-config.5.html"><b>hax-config</b>(5)</a>.</dd></div>
+<div><dt class="wide"><b>~/.config/hax/AGENTS.md</b></dt><dd>Instructions for every project, read before the project's own.</dd></div>
+<div><dt class="wide"><b>~/.config/hax/skills/</b></dt><dd>Skills offered only to hax.</dd></div>
+<div><dt class="wide"><b>~/.local/state/hax/state.json</b></dt><dd>Provider, model, and effort remembered from the pickers.</dd></div>
+<div><dt class="wide"><b>~/.local/state/hax/auth.json</b></dt><dd>Logins made with <b>/login</b>.</dd></div>
+<div><dt class="wide"><b>~/.local/state/hax/sessions/</b></dt><dd>Sessions and prompt history, one directory per working directory; see <a href="hax-sessions.5.html"><b>hax-sessions</b>(5)</a>.</dd></div>
+<div><dt class="wide"><b>~/.cache/hax/catalog.json</b></dt><dd>Cached model metadata: context limits, capabilities, prices.</dd></div>
+</dl>
+</section>
+<section>
+<h2 id="exit-status"><a href="#exit-status">EXIT STATUS</a></h2>
+<dl class="compact" style="--tag-width: 5ch">
+<div><dt>0</dt><dd>The REPL exited normally, or a one-shot run completed.</dd></div>
+<div><dt>1</dt><dd>An error: invalid usage, a provider failure, or a one-shot run that paused or hit <b>max_turns</b>.</dd></div>
+<div><dt>130</dt><dd>A one-shot run was interrupted by SIGINT or SIGTERM.</dd></div>
+</dl>
+</section>
+<section>
+<h2 id="see-also"><a href="#see-also">SEE ALSO</a></h2>
+<p><a href="hax-config.5.html"><b>hax-config</b>(5)</a>, <a href="hax-sessions.5.html"><b>hax-sessions</b>(5)</a>, <a href="hax-providers.7.html"><b>hax-providers</b>(7)</a></p>
+<p><a href="https://github.com/OleksandrChekhovskyi/hax">https://github.com/OleksandrChekhovskyi/hax</a></p>
+</section>
+</main>
+
+<footer>
+  <div class="man-bar"><span>hax 0.7.0</span><span>2026-11-12</span><span>HAX(1)</span></div>
+  <p><a href="../">usehax.dev</a> · <a href="https://github.com/OleksandrChekhovskyi/hax">GitHub</a></p>
+</footer>
+
+</body>
+</html>
