@@ -78,6 +78,22 @@ changes on click even though the layout does not. It needs chromium and python3;
 update the sizes near the top of `make-poster.sh` and the `aspect-ratio` on `.demo` in
 `style.css` to match.
 
+## The talk
+
+The "The talk" section links the Ubuntu Summit 26.10 talk on YouTube rather than embedding
+YouTube's player, which would load Google's scripts and cookies on every visit, played or not.
+`talk.jpg` is the video's own title card (`maxresdefault.jpg` from YouTube's image host), so
+the link shows the same picture YouTube does; its duration badge sits in the card's empty
+bottom-right corner, and the length in it is typed in `index.html`.
+
+`hax-ubuntu-summit-26.10.pdf` is the deck as the video shows it: `make preview` in the talk's
+slides repository renders it through LibreOffice with full-resolution, lossless images, the
+same PDF the video's slide frames were cut from. Google Slides' own export downsamples the
+screenshots and stores them as JPEG. Render it on Linux with static instances of Ubuntu Sans
+(upstream's release `ttf/`) and the classic Ubuntu 0.83 family: LibreOffice on macOS does not
+see the variable fonts, and on Linux it lays out with variable Ubuntu Sans but draws
+Liberation Sans in its place.
+
 ## The star count
 
 The GitHub button shows the repository's star count, fetched from GitHub's REST API by

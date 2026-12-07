@@ -440,6 +440,7 @@ code {
 
 /* Limit prose line length while aligning it with the demo window. */
 .audience,
+.talk,
 .install,
 .manual {
   max-width: 776px;
@@ -448,6 +449,7 @@ code {
 }
 
 .audience p,
+.talk p,
 .install p,
 .manual p {
   text-wrap: pretty;
@@ -461,11 +463,96 @@ code {
   padding-bottom: 1rem;
 }
 
+.talk {
+  padding-bottom: 1rem;
+}
+
+/* The thumbnail and its text side by side; narrow screens stack them (see below). */
+.talk-card {
+  display: grid;
+  grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+/* A plain link to YouTube rather than an embedded player, so the page makes no requests to
+ * Google. The frame and hover follow the buttons. */
+.talk-thumb {
+  position: relative;
+  display: block;
+  border: 1px solid var(--window-border);
+  border-radius: 8px;
+  overflow: hidden;
+  background: #000;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.talk-thumb:hover,
+.talk-thumb:focus-visible {
+  border-color: var(--accent);
+  box-shadow: var(--accent-glow);
+}
+
+.talk-thumb img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Bottom right is empty on the title card, so the badge covers nothing. Fixed dark colors,
+ * since it sits on the card's dark image in either scheme. */
+.talk-length {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.15rem 0.5rem;
+  border: 1px solid #12302f;
+  border-radius: 4px;
+  background: rgba(11, 15, 16, 0.85);
+  color: #ccd4d4;
+  font-size: 0.75rem;
+}
+
+/* The demo's play triangle, at the badge's size. */
+.talk-play {
+  border-style: solid;
+  border-width: 0.3rem 0 0.3rem 0.5rem;
+  border-color: transparent transparent transparent #d7875f;
+}
+
+.talk-text p {
+  margin: 0 0 0.6rem;
+  font-size: 0.8125rem;
+}
+
+/* Body size, so the title takes one line beside the thumbnail and wraps like the text below it
+ * once stacked. */
+.talk-text .talk-title {
+  margin: 0;
+  font-weight: bold;
+}
+
+.talk-title a {
+  color: var(--fg-bright);
+}
+
+.talk-text .talk-venue {
+  color: var(--fg-dim);
+}
+
+.talk-text .talk-links {
+  margin: 0;
+}
+
 .manual {
   padding-bottom: 4rem;
 }
 
 .audience h2,
+.talk h2,
 .install h2,
 .manual h2 {
   color: var(--fg-bright);
@@ -519,6 +606,13 @@ footer {
 /* Site navigation takes the chrome color, like the buttons; links in prose keep --stance. */
 footer a {
   color: var(--chrome);
+}
+
+/* Below this the talk's text column beside its thumbnail drops under about 30 characters. */
+@media (max-width: 640px) {
+  .talk-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 @media (max-width: 480px) {
