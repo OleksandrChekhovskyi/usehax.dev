@@ -24,11 +24,12 @@ if [ "$mode" = card ]; then
     scale=1
 else
     at="${at:-75}"
-    # 80x30 at 16px, rendered at 2x for high-DPI screens; keep in sync with style.css.
+    # 80x30 at 14px, rendered at 2x for high-DPI screens; keep in sync with style.css.
+    # The window rounds the fractional width up; the extra column is the page's black.
     out=demo-poster.png
-    font=16px
-    width=774
-    height=664
+    font=14px
+    width=677
+    height=580
     scale=2
 fi
 
@@ -128,7 +129,7 @@ HTML
 <link rel="stylesheet" href="vendor/asciinema-player.css">
 <style>
   html, body { margin: 0; background: #000; }
-  #frame { width: 774px; }
+  #frame { width: 676.25px; }
   .ap-overlay { display: none !important; }
 </style>
 </head>
@@ -151,8 +152,10 @@ if ! kill -0 "$server" 2>/dev/null; then
     exit 1
 fi
 
-# Headless Chromium reports a light color scheme; the card uses the dark palette.
+# Headless Chromium reports a light color scheme; the card uses the dark palette. Without
+# running every compositor stage, the shot can show a frame from before the seek finished.
 "$chromium" --headless --no-sandbox --disable-gpu --hide-scrollbars --force-dark-mode \
+    --run-all-compositor-stages-before-draw \
     --user-data-dir="$profile" --force-device-scale-factor="$scale" \
     --window-size="$width,$height" --virtual-time-budget=25000 \
     --screenshot="$root/$out" \

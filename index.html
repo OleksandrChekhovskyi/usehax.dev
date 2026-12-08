@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
-<title>hax — a minimalist, terminal-native coding agent</title>
+<title>hax — a coding agent that works like a Unix tool</title>
 <meta name="description"
-      content="A single native C binary using only a few MB of RAM. Local models are first-class; supports OpenAI, Anthropic, Codex, OpenRouter, and OpenCode Zen/Go.">
+      content="A single C binary of about 2 MB that uses a few MB of memory. Runs inline in your terminal, shows exactly what the model sees, and runs local models without a config file.">
 <!-- Twitter falls back to og:* tags; only its card type needs a separate tag. -->
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://usehax.dev/">
-<meta property="og:title" content="hax — a minimalist, terminal-native coding agent">
+<meta property="og:title" content="hax — a coding agent that works like a Unix tool">
 <meta property="og:description"
-      content="A single native C binary using only a few MB of RAM. Local models are first-class; supports OpenAI, Anthropic, Codex, OpenRouter, and OpenCode Zen/Go.">
+      content="A single C binary of about 2 MB that uses a few MB of memory. Runs inline in your terminal, shows exactly what the model sees, and runs local models without a config file.">
 <meta property="og:image" content="https://usehax.dev/demo-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -28,34 +28,43 @@
 <!-- Without the script that fills it, the star count's slot stays empty. -->
 <noscript><style>.stars { display: none; }</style></noscript>
 </head>
-<body>
+<body class="home">
 
-<header class="hero">
-  <h1>hax</h1>
-  <p class="tagline">A minimalist, terminal-native coding agent
-     written in C.</p>
-  <nav class="actions">
-    <a class="btn btn-primary" href="https://github.com/OleksandrChekhovskyi/hax">
-      <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
-      GitHub<span class="stars"><svg class="icon" viewBox="0 -0.67 16 16" role="img" aria-label="stars"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.751.751 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Zm0 2.445L6.615 5.5a.75.75 0 0 1-.564.41l-3.097.45 2.24 2.184a.75.75 0 0 1 .216.664l-.528 3.084 2.769-1.456a.75.75 0 0 1 .698 0l2.77 1.456-.53-3.084a.75.75 0 0 1 .216-.664l2.24-2.183-3.096-.45a.75.75 0 0 1-.564-.41L8 2.694Z"/></svg>
-        <span class="stars-count" id="stars"></span></span></a>
-    <a class="btn" href="#install">Get started</a>
-  </nav>
-  <!-- Synchronous so a cached count is in place before the first paint; stars.js refreshes it. -->
-  <script>
-  (function () {
-    try {
-      var cached = JSON.parse(localStorage.getItem("hax-stars"));
-      if (cached && typeof cached.text === "string")
-        document.getElementById("stars").textContent = cached.text;
-    } catch (e) {}
-  })();
-  </script>
-  <!-- begin release: written by tools/make-man.py -->
-  <p class="release">v0.7.0 ·
-    <a href="https://github.com/OleksandrChekhovskyi/hax/releases/tag/v0.7.0">release notes</a> ·
-    <a href="man/">manual</a></p>
-  <!-- end release -->
+<nav class="topnav wrap" aria-label="Site">
+  <a href="man/">Manual</a>
+  <a href="#talk">Talk</a>
+  <!-- begin release link: written by tools/make-man.py -->
+  <a href="https://github.com/OleksandrChekhovskyi/hax/releases/tag/v0.7.0"
+     title="Release notes">v0.7.0</a>
+  <!-- end release link -->
+  <a class="gh" href="https://github.com/OleksandrChekhovskyi/hax"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg><span class="gh-label">GitHub</span><span class="stars"><svg class="icon" viewBox="0 -0.67 16 16" role="img" aria-label="stars"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.751.751 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Zm0 2.445L6.615 5.5a.75.75 0 0 1-.564.41l-3.097.45 2.24 2.184a.75.75 0 0 1 .216.664l-.528 3.084 2.769-1.456a.75.75 0 0 1 .698 0l2.77 1.456-.53-3.084a.75.75 0 0 1 .216-.664l2.24-2.183-3.096-.45a.75.75 0 0 1-.564-.41L8 2.694Z"/></svg><span class="stars-count" id="stars"></span></span></a>
+</nav>
+<!-- Synchronous so a cached count is in place before the first paint; stars.js refreshes it. -->
+<script>
+(function () {
+  try {
+    var cached = JSON.parse(localStorage.getItem("hax-stars"));
+    if (cached && typeof cached.text === "string")
+      document.getElementById("stars").textContent = cached.text;
+  } catch (e) {}
+})();
+</script>
+
+<header class="hero wrap">
+  <div class="hero-text">
+    <h1>hax</h1>
+    <p class="headline">A coding agent that works like a Unix tool.</p>
+    <p class="lead">One small C binary. It runs inline in your terminal, shows you everything
+       the model sees, and talks to local models without a config file. For the rest, it relies
+       on the shell, the OS, and the programs you already have.</p>
+
+    <dl class="figures">
+      <div><dt>~2 MB</dt><dd>static binary</dd></div>
+      <div><dt>~5 MB</dt><dd>memory in use</dd></div>
+      <div><dt>2</dt><dd>dependencies</dd></div>
+    </dl>
+  </div>
+
   <figure class="shot">
     <div class="demo-window">
       <div class="demo-titlebar" aria-hidden="true">
@@ -65,166 +74,344 @@
         <span class="demo-title">hax — 80×30</span>
       </div>
       <div class="demo" id="demo">
-        <img class="demo-poster" src="demo-poster.png" width="1548" height="1328"
+        <img class="demo-poster" src="demo-poster.png" width="1354" height="1160"
              alt="hax editing src/banner.c: a diff that adds the build version to the banner">
       </div>
     </div>
     <figcaption class="demo-caption">
-      A recorded session — gpt-5.6-luna at high reasoning effort, replayed at 2×. Asking what
-      the startup banner reports, then implementing version info in it.
+      A recorded session with gpt-5.6-luna at high reasoning effort, replayed at 2×: asking
+      what the startup banner reports, then adding version info to it.
     </figcaption>
   </figure>
+
+  <section class="hero-install" id="install" aria-labelledby="install-h">
+    <h2 id="install-h">Install</h2>
+    <div class="picker">
+      <div class="picker-bar">
+        <div class="picker-tabs" role="radiogroup" aria-label="Install with">
+          <label><input type="radio" name="install" value="brew" checked>Homebrew</label>
+          <label><input type="radio" name="install" value="aur">Arch Linux</label>
+          <label><input type="radio" name="install" value="binary">Binary</label>
+          <label><input type="radio" name="install" value="source">Source</label>
+        </div>
+        <span class="picker-hints">
+          <span data-for="brew">macOS · Linux</span>
+          <span data-for="aur">with any AUR helper</span>
+          <span data-for="binary">self-contained</span>
+          <span data-for="source">also FreeBSD · OpenBSD</span>
+        </span>
+      </div>
+      <div class="picker-panels">
+        <pre class="cmd" data-for="brew"><code>brew install oleksandrchekhovskyi/hax/hax</code></pre>
+        <pre class="cmd" data-for="aur"><code>yay -S hax</code></pre>
+        <div class="cmd" data-for="binary">
+          <!-- begin release downloads: written by tools/make-man.py -->
+          <p>Download
+            <a class="nobr" href="https://github.com/OleksandrChekhovskyi/hax/releases/download/v0.7.0/hax-0.7.0-linux-x86_64.tar.gz">Linux x86_64</a> ·
+            <a class="nobr" href="https://github.com/OleksandrChekhovskyi/hax/releases/download/v0.7.0/hax-0.7.0-linux-aarch64.tar.gz">Linux aarch64</a> ·
+            <a class="nobr" href="https://github.com/OleksandrChekhovskyi/hax/releases/download/v0.7.0/hax-0.7.0-macos-arm64.tar.gz">macOS arm64</a></p>
+          <!-- end release downloads -->
+          <p class="cmd-note">and unpack <code>hax</code> anywhere on your PATH.
+            <a class="nobr" href="https://github.com/OleksandrChekhovskyi/hax#install">More notes</a></p>
+        </div>
+        <pre class="cmd" data-for="source"><code>git clone https://github.com/OleksandrChekhovskyi/hax
+cd hax &amp;&amp; scripts/install_deps.sh &amp;&amp; make install</code></pre>
+      </div>
+    </div>
+    <!-- Synchronous so the tab for the visitor's platform is selected before the first paint.
+         A page sees the OS but not the distribution or CPU; Linux gets the binary because
+         Homebrew is rare there. -->
+    <script>
+    (function () {
+      var platform = (navigator.userAgentData && navigator.userAgentData.platform) ||
+                     navigator.platform || "";
+      var choice = /BSD/i.test(platform) ? "source" :
+                   /Linux/i.test(platform) && !/Android/i.test(navigator.userAgent) ? "binary" :
+                   null;
+      if (choice)
+        document.querySelector('.picker input[value="' + choice + '"]').checked = true;
+    })();
+    </script>
+    <p class="install-next">Then run <code>hax</code> in your project and type
+       <code>/provider</code>.</p>
+  </section>
 </header>
 
 <main>
-  <section class="features" aria-label="Key features">
-    <div class="feature">
-      <h2><span class="marker">&gt;</span> Lightweight by design</h2>
-      <p>A single native C binary with a small dependency set. Starts instantly and uses only
-         a few MB of memory, leaving more RAM for local models.</p>
-    </div>
-    <div class="feature">
-      <h2><span class="marker">&gt;</span> Local models are first-class</h2>
-      <p>hax auto-discovers the model and runtime capabilities. No custom provider config
-         block is needed for the default setup.</p>
-      <pre><code>llama-server -m [model].gguf
-hax --provider llama.cpp</code></pre>
-    </div>
-    <div class="feature">
-      <h2><span class="marker">&gt;</span> Respects your terminal</h2>
-      <p>Streaming Markdown and live tool output, reflowed for display in the terminal. Only
-         redraws the current streaming line or the input area, native scrollback is preserved.
-         Does not take over or mess with your terminal.</p>
-    </div>
-    <div class="feature">
-      <h2><span class="marker">&gt;</span> Inspectable</h2>
-      <p>See exactly what was sent to the model and what it replied in a usable transcript
-         view (Ctrl+T). Optionally collect a detailed wire protocol trace.</p>
-    </div>
-    <div class="feature">
-      <h2><span class="marker">&gt;</span> Broad provider support</h2>
-      <ul class="provider-list">
-        <li>OpenAI + compatible</li>
-        <li>Anthropic + compatible</li>
-        <li>Codex via ChatGPT subscription</li>
-        <li>OpenRouter</li>
-        <li>OpenCode Zen/Go</li>
-        <li>llama.cpp</li>
-        <li>and more: <a href="man/hax-providers.7.html"><b>hax-providers</b>(7)</a></li>
+  <section class="row row-flip wrap" aria-labelledby="terminal">
+    <div class="row-text">
+      <h2 id="terminal">Respects your terminal</h2>
+      <p>hax is an inline REPL, like <code>python</code> or <code>psql</code>, not a
+         fullscreen app with a scrollback of its own. Finished output is written once into your
+         terminal's history, reflowed to its width. Only the work in progress at the bottom
+         repaints.</p>
+      <ul>
+        <li>Scroll, search, select and copy as in any other program.</li>
+        <li>Streaming Markdown, colored diffs and live command output.</li>
+        <li>The conversation sits between your shell prompts, and stays in your scrollback
+            after you exit.</li>
       </ul>
     </div>
-    <div class="feature">
-      <h2><span class="marker">&gt;</span> Well-behaved Unix tool</h2>
-      <p>XDG paths, clean stdout in <code>-p</code> one-shot mode with resume hints on stderr,
-         plain-text <a href="man/hax-config.5.html">config</a> and
-         <a href="man/hax-sessions.5.html">session files</a>, composition via subprocesses
-         instead of plugins.</p>
+    <div class="term-fit" style="--cols: 80">
+      <pre class="term" aria-label="A hax session in a terminal with its middle trimmed: the shell prompt that started it, the banner and first question, the last exchange, and the shell prompt after it"><span class="t-green">user@laptop</span>:<span class="t-blue">~/hax</span>$ hax
+
+<span class="t-chrome bx bx-left">▌</span> <b>hax</b><span class="t-dim"> › deepseek · deepseek-flash · high</span>
+<span class="t-chrome bx bx-left">▌</span> <span class="t-dim">ctrl-d quit · try /help</span>
+
+<span class="t-user"><span class="bx bx-left">▌</span> Someone asked for a global AGENTS.md in #36. How does src/agent_env.c find
+<span class="bx bx-left">▌</span> them?</span>
+
+<span class="t-dim">⋮</span>
+
+<span class="t-user"><span class="bx bx-left">▌</span> Looks good, let's commit it.</span>
+
+<span class="t-chrome">[bash]</span> <b>git commit -F /tmp/msg.txt &amp;&amp; git log --oneline -1</b>
+<span class="t-chrome-dim bx bx-down-right">┌</span> <span class="t-dim">[master 022aef4] Add ~/.agents/AGENTS.md cross-agent context</span>
+<span class="t-chrome-dim bx bx-vertical">│</span> <span class="t-dim"> 4 files changed, 67 insertions(+), 3 deletions(-)</span>
+<span class="t-chrome-dim bx bx-up-right">└</span> <span class="t-dim">022aef4 Add ~/.agents/AGENTS.md cross-agent context</span>
+
+Committed as <span class="t-stance">022aef4</span>: 4 files, +67/-3.
+
+<span class="t-dim">7s · 44k / 1M (4%) · ~$0.013</span>
+
+<span class="t-dim">resume with: hax --resume=af4424e4-e97d-44a5-97b8-46589f7e3d18</span>
+<span class="t-green">user@laptop</span>:<span class="t-blue">~/hax</span>$ <span class="t-cursor"> </span></pre>
     </div>
   </section>
 
-  <section class="audience">
-    <h2><span class="marker">&gt;</span> Target audience</h2>
-    <p>Developers who live in the terminal, run local models, audit what their tools do,
-       package software for distros, or run agents where resources are scarce. If you want MCP
-       marketplaces, a plugin runtime, IDE panels, or per-command permission prompts, other
-       agents build exactly that — hax deliberately doesn't, and
-       <a href="https://github.com/OleksandrChekhovskyi/hax/blob/master/docs/philosophy.md"
-          >docs/philosophy.md</a> explains each omission and the pattern that covers the
-       need.</p>
-    <p>If "fancy new AI tech in an old-school minimalist package" sounds like your vibe, you
-       might like this.</p>
+  <section class="row wrap" aria-labelledby="inspect">
+    <div class="row-text">
+      <h2 id="inspect">Shows you what the model sees</h2>
+      <p>Press <kbd>Ctrl+T</kbd> for the transcript: every message, reasoning block, tool call
+         and result, as it was sent and received. Nothing is hidden from you, and there is not
+         much to hide.</p>
+      <ul>
+        <li>About 550 words of default system prompt and 5 tools: read, write, edit, bash,
+            task_wait.</li>
+        <li>Sessions are plain JSONL files you can read, grep and script.</li>
+        <li><code>HAX_TRACE=file</code> logs the HTTP traffic, credentials redacted.</li>
+      </ul>
+    </div>
+    <div class="term-fit" style="--cols: 80">
+      <pre class="term" aria-label="The Ctrl+T transcript view: the user's message, the model's reasoning, a read tool call and the start of its result"><b class="t-chrome">───────────────────────── # turn 1 ─────────────────────────</b>
+
+<span class="t-dim">── user ──</span>
+<span class="t-accent">Someone asked for a global AGENTS.md in #36. How does src/agent_env.c find them?</span>
+
+<span class="t-dim">── reasoning ──</span>
+<span class="t-dim">The user is asking how src/agent_env.c finds AGENTS.md. Let me read that file.</span>
+
+<span class="t-chrome">[read]</span>
+{
+  "path": "~/hax/src/agent_env.c"
+}
+
+<span class="t-dim">── tool result ──</span>
+<span class="t-dim">     1→</span>/* SPDX-License-Identifier: MIT */
+<span class="t-dim">     2→</span>#include "agent_env.h"
+<span class="t-dim">     3→</span>
+<span class="t-dim">     4→</span>#include &lt;dirent.h&gt;
+<span class="t-dim">     5→</span>#include &lt;limits.h&gt;
+<span class="t-dim">:</span><span class="t-cursor"> </span></pre>
+    </div>
   </section>
 
-  <section id="talk" class="talk">
-    <h2><span class="marker">&gt;</span> The talk</h2>
-    <div class="talk-card">
+  <section class="row row-flip wrap" aria-labelledby="local">
+    <div class="row-text">
+      <h2 id="local">Runs local models without a config file</h2>
+      <p>Start <code>llama-server</code> and point hax at it:</p>
+      <pre class="cmd"><code>llama-server -m model.gguf
+hax --provider llama.cpp</code></pre>
+      <ul>
+        <li>hax reads the model, its context size and image support from the server, so the
+            context gauge and compaction are right from the first prompt.</li>
+        <li>Live progress while a long prompt is processed, so a slow start doesn't look like a
+            hang.</li>
+        <li>Ollama, vLLM, LM Studio and others work through OpenAI- or Anthropic-compatible
+            APIs.</li>
+      </ul>
+    </div>
+    <div class="term-fit" style="--cols: 80">
+      <pre class="term" aria-label="hax started against llama-server with no configuration: the banner names the server's model, a finished turn shows the context size read from the server, and a long prompt shows its processing progress"><span class="t-green">user@laptop</span>:<span class="t-blue">~/project</span>$ hax --provider llama.cpp
+
+<span class="t-chrome bx bx-left">▌</span> <b>hax</b><span class="t-dim"> › llama.cpp · Ornith-1.5-35B-Q4_K_M</span>
+<span class="t-chrome bx bx-left">▌</span> <span class="t-dim">ctrl-d quit · try /help</span>
+
+<span class="t-user"><span class="bx bx-left">▌</span> What does this project do?</span>
+
+<span class="t-chrome-dim">[read]</span> <span class="t-dim">README.md, meson.build</span>
+
+A small HTTP proxy that caches responses on disk, written in C with no
+dependencies beyond libc.
+
+<span class="t-dim">41s · 12k / 262k (5%)</span>
+
+<span class="t-user"><span class="bx bx-left">▌</span> Read src/cache.c and explain how entries expire.</span>
+
+<span class="t-dim">⠋ 7s · processing... 62%</span></pre>
+    </div>
+  </section>
+
+  <section class="compose wrap" aria-labelledby="compose">
+    <h2 id="compose">Composes with the rest of the system</h2>
+    <p class="section-lead">hax is just the agent: it reads code, runs commands and edits files.
+       Everything else comes from the system around it.</p>
+    <div class="compose-grid">
+      <div>
+        <h3>Capabilities are programs</h3>
+        <p>Extras such as web search are small CLIs with a <code>SKILL.md</code> that tells the
+           model when to use them. Until a task needs one, it costs a line of context, and you
+           can run it yourself too:
+           <a class="nobr" href="https://github.com/OleksandrChekhovskyi/hax-web">hax-web</a>,
+           <a class="nobr" href="https://github.com/OleksandrChekhovskyi/hax-mcp">hax-mcp</a>.</p>
+        <pre class="cmd"><code>hax-web search "C23 #embed in GCC"</code></pre>
+      </div>
+      <div>
+        <h3>Workflows are scripts</h3>
+        <p>One-shot mode prints only the final answer on stdout, so hax fits in pipes, scripts
+           and cron. Subagents are <code>hax -p</code> processes, and <code>--json</code> streams
+           events for anything that watches.</p>
+        <pre class="cmd"><code>git diff | hax -p "review this"
+make 2>&amp;1 | hax -p "why does it fail?"</code></pre>
+      </div>
+      <div>
+        <h3>Isolation is the OS's job</h3>
+        <p>No approval prompts: after the tenth one you approve without reading, and a check
+           inside the agent is no security boundary. A container, a VM or bwrap is; roll back
+           with snapshots and git.</p>
+        <pre class="cmd"><code>lxc snapshot dev clean
+lxc exec dev -- sudo -iu user hax
+lxc restore dev clean</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section class="compare wrap" aria-labelledby="compare">
+    <h2 id="compare">How it compares</h2>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th scope="col"></th><th scope="col" class="us">hax</th><th scope="col">Claude Code</th>
+              <th scope="col">Codex</th><th scope="col">opencode</th><th scope="col">pi</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Binary</th><td class="us">~2 MB</td><td>~300 MB</td><td>~300 MB</td>
+              <td>~250 MB</td><td>~110 MB</td></tr>
+          <tr><th scope="row">Memory, working</th><td class="us">~5 MB</td><td>150–200 MB</td>
+              <td>~1 GB</td><td>400–500 MB</td><td>150–300 MB</td></tr>
+          <tr><th scope="row">Tokens before you type</th><td class="us">~2k</td><td>~11k</td>
+              <td>~11k</td><td>~5k</td><td>~1k</td></tr>
+          <tr><th scope="row">Dependencies</th><td class="us">2</td><td>unknown</td><td>~1,000</td>
+              <td>~500</td><td>~120</td></tr>
+          <tr><th scope="row">Fullscreen by default</th><td class="us">no</td><td>yes</td>
+              <td>yes</td><td>yes</td><td>yes</td></tr>
+          <tr><th scope="row">Telemetry by default</th><td class="us">no</td><td>yes</td>
+              <td>yes</td><td>no</td><td>install count</td></tr>
+          <tr><th scope="row">License</th><td class="us">MIT</td><td>proprietary</td>
+              <td>Apache-2.0</td><td>MIT</td><td>MIT</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Fresh installs on one machine in November 2026, each measured the same way
+       over the same two tasks. Ballpark figures: the gap matters, not the decimals. Different
+       trade-offs, not a ranking. The methodology is in <a href="#talk">the talk</a>.</p>
+  </section>
+
+  <section class="fit wrap" aria-labelledby="fit">
+    <h2 id="fit">Is it for you?</h2>
+    <p class="section-lead">hax ships features, not frameworks for features. If a script, a
+       skill or the OS can cover something, it stays out of the binary.</p>
+    <div class="fit-grid">
+      <div>
+        <h3>A good fit for</h3>
+        <ul>
+          <li>Developers who live in the terminal</li>
+          <li>Running local models, and leaving them the RAM</li>
+          <li>Small machines: SBCs, VPSs, containers</li>
+          <li>A short supply chain: two libraries, libcurl and jansson</li>
+          <li>Seeing exactly what is sent to the model on your behalf</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Left out on purpose</h3>
+        <ul>
+          <li>IDE, desktop and web front-ends</li>
+          <li>Plugin runtimes and marketplaces</li>
+          <li>Built-in MCP client (<a class="nobr" href="https://github.com/OleksandrChekhovskyi/hax-mcp">hax-mcp</a>
+              covers MCP-only services)</li>
+          <li>Per-command approval prompts</li>
+          <li>Native Windows (WSL works)</li>
+        </ul>
+        <p class="more"><a href="https://github.com/OleksandrChekhovskyi/hax/blob/master/docs/philosophy.md"
+           >Why each is left out, and what covers the need</a></p>
+      </div>
+    </div>
+    <p class="fit-vibe">If "fancy new AI tech in an old-school minimalist package" sounds like
+       your vibe, you might like this.</p>
+  </section>
+
+
+  <section class="learn wrap" aria-labelledby="learn">
+    <h2 id="learn" class="visually-hidden">Learn more</h2>
+    <div id="talk" class="talk">
+      <h3>The talk</h3>
       <a class="talk-thumb" href="https://www.youtube.com/watch?v=4mS7UvCFc6c">
         <img src="talk.jpg" width="1280" height="720" loading="lazy"
              alt="Title card: Ubuntu Summit 26.10, hax: AI coding agent as a lightweight Unix tool, Oleksandr Chekhovskyi">
         <span class="talk-length"><span class="talk-play" aria-hidden="true"></span>22:37</span>
       </a>
-      <div class="talk-text">
-        <p class="talk-title"><a href="https://www.youtube.com/watch?v=4mS7UvCFc6c">hax: An AI
-           coding agent as a lightweight Unix tool</a></p>
-        <p class="talk-venue">Ubuntu Summit 26.10</p>
-        <p>Why coding agents keep growing into platforms, and what one looks like built as a
-           Unix tool instead: small, inspectable, composed with the shell, and isolated by the
-           OS. With a demo, and measurements against other agents.</p>
-        <p class="talk-links">
-          <a href="https://www.youtube.com/watch?v=4mS7UvCFc6c">Watch on YouTube</a> ·
-          <a href="hax-ubuntu-summit-26.10.pdf">Slides (PDF)</a></p>
-      </div>
+      <p class="talk-title"><a href="https://www.youtube.com/watch?v=4mS7UvCFc6c">hax: An AI
+         coding agent as a lightweight Unix tool</a></p>
+      <p class="talk-venue">Ubuntu Summit 26.10 ·
+         <a href="hax-ubuntu-summit-26.10.pdf">slides (PDF)</a></p>
+      <p>Why coding agents keep growing into platforms, and what one looks like built as a Unix
+         tool instead. With a demo, and measurements against other agents.</p>
     </div>
-  </section>
 
-  <section id="install" class="install">
-    <h2><span class="prompt">$</span> Get started</h2>
-    <p>hax runs on Linux, macOS, FreeBSD, and OpenBSD; on Windows, use it under
-       <a href="https://learn.microsoft.com/en-us/windows/wsl/">WSL</a>. The BSDs build from
-       source only.</p>
-    <p>With <a href="https://brew.sh">Homebrew</a> (macOS or Linux):</p>
-    <pre><code>brew install oleksandrchekhovskyi/hax/hax</code></pre>
-    <p>On Arch Linux, hax is in the
-       <a href="https://aur.archlinux.org/packages/hax">AUR</a> as <code>hax</code>.</p>
-    <p>Alternatively, prebuilt binaries for Linux (x86_64 and aarch64) and macOS (Apple
-       Silicon) are available from the
-       <a href="https://github.com/OleksandrChekhovskyi/hax/releases/latest">latest
-       release</a>: unpack the <code>hax</code> binary into any directory on your
-       <code>PATH</code>. The Linux binaries are fully static, and the macOS one needs only
-       libraries that ship with macOS. If macOS refuses to run a binary downloaded through a
-       browser, clear its quarantine flag with
-       <code>xattr -d com.apple.quarantine hax</code>.</p>
-    <p>Building from source gives a binary linked against your system's shared libraries
-       instead of the libraries the prebuilt binaries bundle:</p>
-    <pre><code>git clone https://github.com/OleksandrChekhovskyi/hax.git
-cd hax
-scripts/install_deps.sh   # Debian/Ubuntu, Fedora, Arch, openSUSE, Alpine, macOS, BSDs
-make                      # the binary is now at ./build/hax
-make install              # optional; may prompt for sudo</code></pre>
-    <p><code>scripts/install_deps.sh</code> installs the build dependencies — a C compiler,
-       libcurl, jansson, meson, ninja, and pkg-config — plus <code>fzf</code>, which hax uses
-       for <code>@file</code> completion when available.</p>
-    <p>Run hax from the project directory you want it to work in:</p>
-    <pre><code>hax                         # interactive REPL
-hax -p "list TODOs"         # run one prompt and print the final answer
-printf "explain x" | hax -p # read the prompt from stdin
-hax -c                      # continue the latest session for this directory
-hax --resume                # pick a past session for this directory
-hax --resume=ID -p "next"   # resume a specific session in one-shot mode</code></pre>
-    <p>The easiest first run is interactive: start <code>hax</code>, then use
-       <code>/provider</code> to see available providers and choose a model. hax remembers
-       interactive provider, model, and effort selections.</p>
-  </section>
+    <div id="manual" class="manual">
+      <h3>The manual</h3>
+      <dl class="man-index">
+        <div>
+          <dt><a href="man/hax.1.html"><b>hax</b>(1)</a></dt>
+          <dd>Options, slash commands, keys, sessions, and project instructions.</dd>
+        </div>
+        <div>
+          <dt><a href="man/hax-providers.7.html"><b>hax-providers</b>(7)</a></dt>
+          <dd>Setting up each provider, local servers, and custom endpoints.</dd>
+        </div>
+        <div>
+          <dt><a href="man/hax-config.5.html"><b>hax-config</b>(5)</a></dt>
+          <dd>Every setting, the config file, and presets.</dd>
+        </div>
+        <div>
+          <dt><a href="man/hax-sessions.5.html"><b>hax-sessions</b>(5)</a></dt>
+          <dd>Session files and the one-shot <code>--json</code> output.</dd>
+        </div>
+      </dl>
+      <p>The same pages come with hax: <code>man hax</code>.</p>
+    </div>
 
-  <section id="manual" class="manual">
-    <h2><span class="prompt">$</span> man hax</h2>
-    <dl class="man-index">
-      <div>
-        <dt><a href="man/hax.1.html"><b>hax</b>(1)</a></dt>
-        <dd>Running hax: options, slash commands, keys, sessions, and project
-            instructions.</dd>
-      </div>
-      <div>
-        <dt><a href="man/hax-providers.7.html"><b>hax-providers</b>(7)</a></dt>
-        <dd>Setting up each provider, local servers, and custom endpoints.</dd>
-      </div>
-      <div>
-        <dt><a href="man/hax-config.5.html"><b>hax-config</b>(5)</a></dt>
-        <dd>Every setting, the config file, and presets.</dd>
-      </div>
-      <div>
-        <dt><a href="man/hax-sessions.5.html"><b>hax-sessions</b>(5)</a></dt>
-        <dd>Session files and the one-shot <code>--json</code> output.</dd>
-      </div>
-    </dl>
-    <p>Installed with a package manager or from source, hax brings the same pages to your
-       terminal: <code>man hax</code>.</p>
+    <div id="providers" class="providers">
+      <h3>Providers</h3>
+      <ul>
+        <li>OpenAI</li>
+        <li>Anthropic</li>
+        <li>Codex, with a ChatGPT login</li>
+        <li>OpenRouter</li>
+        <li>OpenCode Zen and Go</li>
+        <li>DeepSeek</li>
+        <li>llama.cpp</li>
+        <li>Ollama</li>
+      </ul>
+      <p>And any OpenAI- or Anthropic-compatible endpoint; see
+         <a href="man/hax-providers.7.html"><b>hax-providers</b>(7)</a>.</p>
+    </div>
   </section>
 </main>
 
-<footer>
+<footer class="wrap">
   <p>
-    <a href="https://github.com/OleksandrChekhovskyi/hax"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg> GitHub</a> ·
+    <a href="https://github.com/OleksandrChekhovskyi/hax">GitHub</a> ·
     <a href="man/">Manual</a> ·
     <a href="#talk">Talk</a> ·
     <a href="https://github.com/OleksandrChekhovskyi/hax/blob/master/LICENSE">MIT License</a>

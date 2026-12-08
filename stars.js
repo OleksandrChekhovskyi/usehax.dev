@@ -8,12 +8,11 @@
   var CACHE_KEY = "hax-stars";
   var CACHE_TTL_MS = 10 * 60 * 1000;
 
-  /* At most four characters, the room style.css gives the slot, and exactly four below 10k so
-   * the padding is even; the repository is long past counts where 0.xk would read oddly.
-   * Rounds down so a count is never overstated. */
+  /* GitHub's own format, so the page and the repository agree: whole below 1000, otherwise
+   * thousands to one place by toFixed, binary rounding and all (1050 is 1.1k, 1950 is 1.9k). */
   function format(stars) {
-    if (stars < 10000) return (Math.floor(stars / 100) / 10).toFixed(1) + "k";
-    return Math.floor(stars / 1000) + "k";
+    if (stars < 1000) return String(stars);
+    return (stars / 1000).toFixed(1) + "k";
   }
 
   /* Storage throws when disabled, as in some private browsing modes. */

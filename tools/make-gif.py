@@ -7,6 +7,8 @@
 Requires agg, Pillow, and the Source Code Pro and DejaVu Sans fonts.
 """
 
+from __future__ import annotations
+
 import argparse
 import json
 import shutil
@@ -57,8 +59,10 @@ def trim(src: Path, dst: Path, cut: float) -> float:
     return at
 
 
-def agg(*args: str | float | Path) -> None:
-    subprocess.run(["agg", "--quiet", *(str(a) for a in args)], check=True)
+def agg(cast: Path, out: Path, **options: str | float) -> None:
+    """Render cast to out; each keyword is one of agg's long options, with dashes as underscores."""
+    flags = [f"--{name.replace('_', '-')}={value}" for name, value in options.items()]
+    subprocess.run(["agg", "--quiet", *flags, str(cast), str(out)], check=True)
 
 
 def main() -> None:
@@ -75,19 +79,32 @@ def main() -> None:
         trim(ROOT / "demo.cast", trimmed, CUT)
 
         if not args.still:
-            agg("--text-font-family", FONT, "--font-size", 20, "--speed", 1.2,
-                "--idle-time-limit", 1.5, "--last-frame-duration", 4,
-                trimmed, ROOT / "demo.gif")
+            agg(
+                trimmed,
+                ROOT / "demo.gif",
+                text_font_family=FONT,
+                font_size=20,
+                speed=1.2,
+                idle_time_limit=1.5,
+                last_frame_duration=4,
+            )
             print("make-gif: wrote demo.gif")
 
         # Disable idle trimming so --select uses recording time.
         still = tmp / "still.gif"
-        agg("--text-font-family", FONT, "--font-size", 28, "--idle-time-limit", 1000,
-            "--select", STILL_AT, trimmed, still)
+        agg(
+            trimmed,
+            still,
+            text_font_family=FONT,
+            font_size=28,
+            idle_time_limit=1000,
+            select=STILL_AT,
+        )
 
         frame = Image.open(still).convert("RGB")
         quantized = frame.quantize(
-            colors=256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+            colors=256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE
+        )
         quantized.save(ROOT / "demo-still.png", optimize=True)
         print(f"make-gif: wrote demo-still.png at t={STILL_AT}s")
 

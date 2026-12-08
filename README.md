@@ -33,16 +33,19 @@ starting playback nor the player's own initial resize moves the page. That box a
 would otherwise be clipped, making hover appear to do nothing.
 
 Left to fit the width it is given, the player solves for a font size and lands on a fraction
-of a pixel, which smears glyphs on low-DPI screens. So it is asked for exactly 16px instead,
-and `.demo-window` is capped at the width 80 columns occupy at that size (774px, plus its 1px
+of a pixel, which smears glyphs on low-DPI screens. So it is asked for exactly 14px instead,
+and `.demo-window` is capped at the width 80 columns occupy at that size (676.25px, plus its 1px
 borders). Below that width there is no room for the exact size, and the player falls back to
 scaling to fit — see the create call in `demo.js`.
 
-16px is also whole at 125% and 150% zoom (20px and 24px); because 125% multiplies by 1.25,
-only multiples of 4 manage that, so the neighbouring sizes do not. Changing it means changing
-three things in step: `terminalFontSize` and `TERMINAL_WIDTH` in `demo.js`, `max-width` on
-`.demo-window` and `aspect-ratio` on `.demo` in `style.css`, and the dimensions near the top
-of `tools/make-poster.sh` — then re-running that script.
+14px is a compromise. Only multiples of 4 stay whole at both 125% and 150% zoom, since 125%
+multiplies by 1.25, but 16px makes the demo dwarf the hero's text beside it, and 12px makes it
+hard to read. 14px is whole at 100%, 150% and 200%, and 17.5px, slightly soft, at 125%.
+
+Changing it means changing three things in step: `terminalFontSize` and `TERMINAL_WIDTH` in
+`demo.js`, `max-width` on `.demo-window` and the hero's grid column and `aspect-ratio` on
+`.demo` in `style.css`, and the dimensions near the top of `tools/make-poster.sh` — then
+re-running that script.
 
 `demo-card.png` is the Open Graph link preview, built from the same recording. Social cards
 want roughly 1.91:1 and a terminal is 1.17:1, so it is composed — wordmark, tagline, and the
@@ -96,19 +99,19 @@ Liberation Sans in its place.
 
 ## The star count
 
-The GitHub button shows the repository's star count, fetched from GitHub's REST API by
-`stars.js`. The API needs no token for public repositories and allows cross-origin requests,
+The GitHub link in the navigation shows the repository's star count, fetched from GitHub's
+REST API by `stars.js`. The API needs no token for public repositories and allows cross-origin requests,
 but limits each visitor's IP to 60 calls an hour, so the formatted count is kept in
 `localStorage` and refetched only after ten minutes.
 
 `stars.js` is deferred, which can let the page paint first, so a small inline script right
-after the button copies the cached count into place before the first paint and a reload shows
-no change. Only a first visit waits on the request, with the slot blank meanwhile. The slot
-holds four characters, and `stars.js` formats every count below 10k to exactly that (`0.9k`,
-`1.2k`) and larger ones to fit (`12k`), so filling it never resizes the button or wraps the
-row; a shorter value is centered. When the request fails with nothing cached, it reads
-`Star`. Without JavaScript the slot is hidden. Below 420px the buttons take less padding to
-stay on one row at 360px; narrower screens stack them.
+after the navigation copies the cached count into place before the first paint and a reload
+shows no change. Only a first visit waits on the request, with the slot blank meanwhile.
+`stars.js` formats the count the way GitHub's own pages do, so the two never disagree: the
+whole number below 1000, otherwise thousands to one decimal place as JavaScript's `toFixed`
+rounds them (`1.1k` for 1058, `1.9k` for 1950, `10.0k`). The slot reserves four characters,
+so filling it does not move the bar. When the request fails with nothing cached, it reads
+`Star`. Without JavaScript the slot is hidden.
 
 The star is Octicons' outline star, whose outline sits 0.67 units above the middle of its
 16-unit box; its `viewBox` starts at `-0.67` so it centers on the text like the other icons.
@@ -116,8 +119,10 @@ The star is Octicons' outline star, whose outline sits 0.67 units above the midd
 ## The manual
 
 `man/` holds hax's man pages as web pages, rendered from the release pinned in
-`tools/hax-version`. The release line under the hero's buttons names the same release, so the
-script writes it too, between the `begin release` and `end release` comments in `index.html`.
+`tools/hax-version`. The home page names the same release twice, in the navigation's version
+link and in the hero's binary downloads, so the script writes both, each between its own
+`begin release NAME` and `end release NAME` comments in `index.html`. A release that does not
+ship every linked binary fails the render rather than leaving the page with a dead download.
 To move to a new release, or to re-render after changing the renderer:
 
 ```sh
@@ -150,6 +155,17 @@ servers compare that URL as an exact string and treat any other URL as a differe
 the file must stay at this path. Its `client_id` must match the URL exactly, and its
 `redirect_uris` must list the loopback ports hax-mcp listens on (`REDIRECT_PORTS` in its
 source); servers reject a login whose redirect is not listed.
+
+## Checks
+
+The scripts in `tools/` follow hax's Python conventions, with the same `ruff.toml` and
+`ty.toml`. Before committing a change to one:
+
+```sh
+ruff format tools/
+ruff check .
+ty check
+```
 
 ## License
 

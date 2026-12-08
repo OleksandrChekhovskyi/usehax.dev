@@ -64,6 +64,21 @@
   }
 }
 
+/* The excerpts take the recording's own theme (demo.cast's header) and the 256-color codes hax
+ * draws with, so they match the demo in either scheme. Faint is how the player draws it: the
+ * foreground at half opacity. */
+:root {
+  --term-bg: #000;
+  --term-fg: #fff;
+  --term-faint: #808080;
+  --term-chrome: #00afaf;     /* 256-color 37 */
+  --term-chrome-dim: #005f5f; /* 23 */
+  --term-stance: #00afd7;     /* 38 */
+  --term-accent: #d7875f;     /* 173 */
+  --term-green: #8ae234;      /* the palette's bright green and blue, for a shell prompt */
+  --term-blue: #729fcf;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -77,10 +92,19 @@ body {
   line-height: 1.55;
 }
 
-main, .hero, footer {
-  max-width: 960px;
-  margin: 0 auto;
-  padding: 0 1.5rem;
+body.home {
+  font-size: 16px;
+}
+
+/* The home page's column. Wide enough for the hero's text beside the 80-column demo; prose
+ * inside it keeps its own measure. Horizontal padding only, so it composes with the
+ * footer's own vertical padding. */
+.wrap {
+  max-width: calc(1240px + 4rem);
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 2rem;
+  padding-right: 2rem;
 }
 
 a {
@@ -92,12 +116,20 @@ a:hover {
   text-decoration: underline;
 }
 
-.prompt {
-  color: var(--accent);
+/* Manual references such as hax-providers(7), and names such as hax-web, read as one word;
+ * never break them at the hyphen. */
+a[href^="man/"],
+.nobr {
+  white-space: nowrap;
 }
 
-.marker {
-  color: var(--stance);
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* Centered on the cap height, which reads as the middle of capitals and digits. The fallback
@@ -110,86 +142,253 @@ a:hover {
   fill: currentColor;
 }
 
-.hero {
-  padding-top: 3rem;
-  text-align: center;
+code {
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.1em 0.35em;
+  font-size: 0.9em;
+  white-space: nowrap;
 }
 
-.hero h1 {
-  font-size: clamp(3rem, 10vw, 5rem);
-  letter-spacing: 0.04em;
-  margin: 0.5rem 0;
-  font-weight: bold;
+kbd {
+  font: inherit;
+  font-size: 0.9em;
+  padding: 0.05em 0.4em;
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--bg-raised);
+  white-space: nowrap;
+}
+
+/* --- navigation and hero --- */
+
+.topnav {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.75rem;
+  padding-top: 1.25rem;
+  font-size: 0.875rem;
+}
+
+.topnav a {
+  color: var(--chrome);
+}
+
+/* Underlining the whole link would run under the icons and the gaps between them. */
+.topnav .gh {
+  white-space: nowrap;
+}
+
+.topnav .gh:hover {
+  text-decoration: none;
+}
+
+.topnav .gh:hover .gh-label {
+  text-decoration: underline;
+}
+
+.gh-label {
+  margin-left: 0.45em;
+}
+
+.hero {
+  padding-top: 2.5rem;
+}
+
+.hero-text,
+.hero-install {
+  max-width: 678.25px;
+  margin: 0 auto;
+}
+
+.hero-install {
+  margin-top: 2.5rem;
+}
+
+.hero-install h2 {
+  margin: 0 0 0.9rem;
+  font-size: 1.125rem;
   color: var(--fg-bright);
 }
 
-.tagline {
-  font-size: 1rem;
-  margin: 0 0 2rem;
+.hero h1 {
+  margin: 0;
+  font-size: clamp(3.5rem, 9vw, 5rem);
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: var(--fg-bright);
 }
 
-.actions {
+/* In the chrome color, so it reads as a second voice beside the wordmark rather than a second
+ * title competing with it. */
+.headline {
+  margin: 1.25rem 0;
+  font-size: clamp(1.375rem, 3.2vw, 1.75rem);
+  font-weight: bold;
+  line-height: 1.25;
+  color: var(--chrome);
+  text-wrap: balance;
+}
+
+.lead {
+  margin: 0 0 1.75rem;
+  text-wrap: pretty;
+}
+
+/* The figures read as part of the claim above them, not as a banner: no boxes, the size alone
+ * sets them apart. */
+.figures {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: start;
+  gap: 1.25rem 2.75rem;
+  margin: 0;
+}
+
+.figures dt {
+  font-size: 1.75rem;
+  font-weight: bold;
+  line-height: 1.15;
+  color: var(--fg-bright);
+  white-space: nowrap;
+}
+
+.figures dd {
+  margin: 0.2rem 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--fg-dim);
+}
+
+.cmd {
+  margin: 0;
+  padding: 0.6rem 0.9rem;
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow-x: auto;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+}
+
+.cmd p {
+  margin: 0;
+}
+
+.cmd-note {
+  color: var(--fg-dim);
+}
+
+/* Tabs are radio buttons, so arrow keys and screen readers treat them as one choice without
+ * script. Every panel shares one grid cell, holding the box at the tallest panel's height so
+ * switching does not move the page. */
+.picker-bar {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: 1rem;
-  margin-bottom: 1.25rem;
-}
-
-.release {
-  margin: 0 0 3rem;
-  color: var(--fg-dim);
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  margin-bottom: 0.5rem;
   font-size: 0.8125rem;
 }
 
-.btn {
-  display: inline-block;
-  padding: 0.6rem 1.4rem;
-  border: 1px solid var(--chrome-dim);
-  border-radius: 6px;
-  background: var(--bg-button);
-  color: var(--chrome);
-  white-space: nowrap;
-  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease,
-              box-shadow 0.2s ease;
+.picker-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.1rem;
 }
 
-.btn:hover,
-.btn:focus-visible {
-  text-decoration: none;
-  border-color: var(--chrome-hover);
-  background: var(--chrome-tint);
-  color: var(--chrome-hover-fg);
-  box-shadow: var(--chrome-glow);
+.picker-tabs label {
+  position: relative;
+  padding: 0.15rem 0;
+  border-bottom: 2px solid transparent;
+  color: var(--fg-dim);
+  cursor: pointer;
 }
 
-.btn-primary {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--bg);
-  font-weight: bold;
+.picker-tabs label:hover {
+  color: var(--fg);
 }
 
-.btn-primary:hover,
-.btn-primary:focus-visible {
-  background: var(--accent-hover);
-  border-color: var(--accent-hover);
-  color: var(--bg);
-  box-shadow: var(--accent-glow);
+.picker-tabs label:has(input:checked) {
+  border-bottom-color: var(--chrome);
+  color: var(--fg-bright);
+}
+
+.picker-tabs label:has(input:focus-visible) {
+  outline: 2px solid var(--chrome);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.picker-tabs input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+}
+
+/* Flush right, on the tabs' line or below them once they wrap. */
+.picker-hints {
+  display: none;
+  margin-left: auto;
+  color: var(--fg-dim);
+  font-size: 0.75rem;
+  text-align: right;
+}
+
+.picker-panels {
+  display: grid;
+}
+
+/* Browsers without :has() show every panel, stacked, and no hints. */
+@supports selector(:has(*)) {
+  .picker-hints {
+    display: grid;
+  }
+
+  .picker-hints > *,
+  .picker-panels > * {
+    grid-area: 1 / 1;
+    visibility: hidden;
+  }
+
+  .picker:has(input[value="brew"]:checked) [data-for="brew"],
+  .picker:has(input[value="aur"]:checked) [data-for="aur"],
+  .picker:has(input[value="binary"]:checked) [data-for="binary"],
+  .picker:has(input[value="source"]:checked) [data-for="source"] {
+    visibility: visible;
+  }
+}
+
+.install-next {
+  margin: 0.9rem 0 0;
+  font-size: 0.875rem;
+  text-wrap: pretty;
+}
+
+pre.cmd code {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: inherit;
+  white-space: pre;
 }
 
 .stars {
-  margin-left: 0.7rem;
-  padding-left: 0.7rem;
-  border-left: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+  margin-left: 0.6em;
 }
 
-/* Fits the longest count stars.js formats, so filling it in never resizes the button. A
- * shorter one is centered, splitting the spare width between both sides. */
+/* Reserves the width of a count like 1.1k, so filling it in does not move the bar. */
 .stars-count {
   display: inline-block;
   min-width: 4ch;
-  text-align: center;
+  margin-left: 0.3em;
   transition: opacity 0.15s ease;
 }
 
@@ -198,12 +397,12 @@ a:hover {
 }
 
 .shot {
-  margin: 0;
+  margin: 2.5rem 0 0;
 }
 
-/* 80 columns at 16px plus two 1px borders; keep in sync with TERMINAL_WIDTH in demo.js. */
+/* 80 columns at 14px plus two 1px borders; keep in sync with TERMINAL_WIDTH in demo.js. */
 .demo-window {
-  max-width: 776px;
+  max-width: 678.25px;
   margin: 0 auto;
   border: 1px solid var(--window-border);
   border-radius: 8px;
@@ -247,7 +446,7 @@ a:hover {
 .demo {
   position: relative;
   box-sizing: content-box;
-  aspect-ratio: 774 / 664;
+  aspect-ratio: 676.25 / 580;
   padding-bottom: 34px;
   background: #000; /* match the recording to avoid seams */
   overflow: hidden;
@@ -366,113 +565,380 @@ a:hover {
 }
 
 .demo-caption {
-  max-width: 776px;
-  margin: 1.3rem auto 0.5rem auto;
+  max-width: 678.25px;
+  margin: 1.1rem auto 0;
   color: var(--fg-dim);
   font-size: 0.8125rem;
   text-align: center;
-}
-
-.features {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr));
-  gap: 1rem;
-  padding: 3rem 0;
-}
-
-.feature {
-  background: var(--bg-raised);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 1rem;
-}
-
-.feature h2 {
-  color: var(--fg-bright);
-  font-size: 0.875rem;
-  margin: 0 0 0.5rem;
-  text-wrap: balance;
-}
-
-.feature p {
-  margin: 0;
-  font-size: 0.8125rem;
-}
-
-.provider-list {
-  margin: 0;
-  padding-left: 0.8rem;
-  font-size: 0.8125rem;
-}
-
-.provider-list li::marker {
-  color: var(--fg-dim);
-}
-
-/* 12px keeps the longest command within a 290px grid column. */
-.feature pre {
-  margin: 0.6rem 0 0;
-  padding: 0.5rem 0.65rem;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  overflow-x: auto;
-  font-size: 0.75rem;
-  line-height: 1.5;
-}
-
-.feature pre code {
-  background: none;
-  border: none;
-  padding: 0;
-  font-size: inherit;
-  white-space: pre;
-}
-
-code {
-  background: var(--bg-raised);
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  padding: 0.1em 0.35em;
-  font-size: 0.9em;
-  white-space: nowrap;
-}
-
-/* Limit prose line length while aligning it with the demo window. */
-.audience,
-.talk,
-.install,
-.manual {
-  max-width: 776px;
-  margin-left: auto;
-  margin-right: auto;
-}
-
-.audience p,
-.talk p,
-.install p,
-.manual p {
   text-wrap: pretty;
 }
 
-.audience {
-  padding-bottom: 1rem;
+/* Stacked, the demo comes before the install commands. Side by side from landscape tablets up,
+ * both sit left of the demo, centered against it as one block. The text keeps about 36
+ * characters, and the demo takes the rest up to its exact-size width, scaling down to fit
+ * below that. */
+@media (min-width: 960px) {
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(22rem, 1fr) minmax(0, 678.25px);
+    grid-template-rows: 1fr auto auto 1fr;
+    grid-template-areas:
+      ".       shot"
+      "text    shot"
+      "install shot"
+      ".       shot";
+    column-gap: 3rem;
+  }
+
+  .hero-text {
+    grid-area: text;
+  }
+
+  .hero-install {
+    grid-area: install;
+    margin-top: 2rem;
+  }
+
+  /* Beside the pitch, the commands need no introduction; stacked below the demo, they do. */
+  .hero-install h2 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .hero-text,
+  .hero-install {
+    max-width: none;
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  .shot {
+    grid-area: shot;
+    align-self: center;
+    margin: 0;
+  }
 }
 
-.install {
-  padding-bottom: 1rem;
+/* --- sections --- */
+
+.home main h2 {
+  margin: 0 0 1rem;
+  font-size: clamp(1.375rem, 3vw, 1.75rem);
+  line-height: 1.25;
+  color: var(--fg-bright);
+  text-wrap: balance;
 }
 
-.talk {
-  padding-bottom: 1rem;
+.home main h3 {
+  margin: 0 0 0.6rem;
+  font-size: 1.0625rem;
+  line-height: 1.35;
+  color: var(--fg-bright);
 }
 
-/* The thumbnail and its text side by side; narrow screens stack them (see below). */
-.talk-card {
+.home main p,
+.home main li {
+  text-wrap: pretty;
+}
+
+.home main ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.home main li + li {
+  margin-top: 0.4rem;
+}
+
+.home main li::marker {
+  color: var(--fg-dim);
+}
+
+.section-lead {
+  max-width: 64ch;
+  margin: 0 0 2rem;
+}
+
+.more {
+  margin: 1.25rem 0 0;
+  font-size: 0.875rem;
+}
+
+/* A feature with its picture: stacked and centered at the demo's width on narrow screens,
+ * side by side on wide ones, the picture alternating sides from row to row. */
+.row {
   display: grid;
-  grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
-  gap: 1.25rem;
-  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+  padding-top: 5rem;
+}
+
+.row > * {
+  width: 100%;
+  max-width: 776px;
+  margin: 0 auto;
+}
+
+.row-text p,
+.row-text .cmd {
+  margin: 0 0 1.25rem;
+}
+
+@media (min-width: 1080px) {
+  /* The picture column takes an 80-column excerpt at 14px when there is room, as the hero's
+   * demo does. The text keeps about 43 characters; below that, the excerpt shrinks instead. */
+  .row {
+    grid-template-columns: minmax(26rem, 1fr) minmax(0, 714px);
+    gap: 3.5rem;
+    align-items: center;
+  }
+
+  .row > * {
+    max-width: none;
+  }
+
+  .row-flip {
+    grid-template-columns: minmax(0, 714px) minmax(26rem, 1fr);
+  }
+
+  .row-flip .row-text {
+    order: 2;
+  }
+}
+
+/* A terminal excerpt, set as text so it stays sharp and selectable, at the demo's 14px and line
+ * height. Where its longest line (--cols) does not fit, the text shrinks to fit, as the demo's
+ * player does; Source Code Pro advances 0.6em a column. */
+.term-fit {
+  container-type: inline-size;
+}
+
+.term {
+  --pad-x: 1.25rem;
+  --lh: 1.3333;
+  margin: 0;
+  padding: 1rem var(--pad-x);
+  background: var(--term-bg);
+  color: var(--term-fg);
+  border: 1px solid var(--window-border);
+  border-radius: 8px;
+  box-shadow: var(--window-shadow);
+  font-size: 0.875rem;
+  line-height: var(--lh);
+  overflow-x: auto;
+}
+
+@supports (width: 1cqi) {
+  .term {
+    font-size: min(0.875rem, (100cqi - 2 * var(--pad-x) - 2px) / (var(--cols) * 0.6));
+  }
+}
+
+.term .t-dim { color: var(--term-faint); }
+.term .t-chrome { color: var(--term-chrome); }
+.term .t-chrome-dim { color: var(--term-chrome-dim); }
+.term .t-stance { color: var(--term-stance); }
+.term .t-accent,
+.term .t-user { color: var(--term-accent); }
+.term .t-green { color: var(--term-green); font-weight: bold; }
+.term .t-blue { color: var(--term-blue); font-weight: bold; }
+.term .t-cursor { background: var(--term-fg); }
+
+/* Box-drawing characters are painted to fill their cell, as terminals draw them: the site's font
+ * has none, and a fallback glyph stops short of a line this tall, leaving gaps between rows. The
+ * character stays in the text for copying, and the box keeps it to one column. */
+.term .bx {
+  --stroke: max(1px, 0.08em);
+  display: inline-block;
+  width: 0.6em;
+  height: calc(var(--lh) * 1em);
+  vertical-align: top;
+  -webkit-text-fill-color: transparent;
+  background-image: linear-gradient(currentColor, currentColor),
+                    linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-size: 0 0, 0 0;
+}
+
+.term .bx-vertical {
+  background-size: var(--stroke) 100%, 0 0;
+  background-position: 50% 0, 0 0;
+}
+
+.term .bx-down-right {
+  background-size: var(--stroke) calc(50% + var(--stroke) / 2), 50% var(--stroke);
+  background-position: 50% 100%, 100% 50%;
+}
+
+.term .bx-up-right {
+  background-size: var(--stroke) calc(50% + var(--stroke) / 2), 50% var(--stroke);
+  background-position: 50% 0, 100% 50%;
+}
+
+.term .bx-left {
+  background-size: 50% 100%, 0 0;
+  background-position: 0 0, 0 0;
+}
+
+/* Three short items read across on wide screens. Rules instead of cards keep them from
+ * looking like interchangeable tiles. */
+.compose {
+  padding-top: 5.5rem;
+}
+
+.compose-grid,
+.fit-grid,
+.learn {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.5rem;
+}
+
+.compose-grid > div,
+.fit-grid > div {
+  border-top: 1px solid var(--border);
+  padding-top: 1.25rem;
+}
+
+.compose-grid p {
+  margin: 0 0 1rem;
+  font-size: 0.9375rem;
+}
+
+/* Stacked, each item keeps a reading width. Three across from landscape tablets (1080px is
+ * the narrowest current iPad), where a column still fits the longest command at full size. */
+.compose-grid > div {
+  max-width: 42rem;
+}
+
+.compose-grid .cmd {
+  padding-left: 0.625rem;
+  padding-right: 0.625rem;
+}
+
+@media (min-width: 1080px) {
+  .compose-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.75rem;
+  }
+
+  .compose-grid > div {
+    max-width: none;
+  }
+}
+
+@media (min-width: 1200px) {
+  .compose-grid {
+    gap: 2.5rem;
+  }
+}
+
+/* --- comparison --- */
+
+.compare {
+  padding-top: 5.5rem;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.compare table {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+
+.compare th,
+.compare td {
+  padding: 0.65rem 1rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.compare thead th {
+  color: var(--fg-bright);
+}
+
+.compare tbody th {
+  font-weight: normal;
+  color: var(--fg-dim);
+}
+
+.compare .us {
+  color: var(--fg-bright);
+  font-weight: bold;
+  background: var(--bg-raised);
+}
+
+.compare .note {
+  max-width: 80ch;
+  margin: 1rem 0 0;
+  color: var(--fg-dim);
+  font-size: 0.8125rem;
+  text-wrap: pretty;
+}
+
+/* --- fit --- */
+
+.fit {
+  padding-top: 5.5rem;
+}
+
+@media (min-width: 800px) {
+  .fit-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4rem;
+  }
+}
+
+.fit-vibe {
+  max-width: 64ch;
+  margin: 2.5rem 0 0;
+  text-wrap: pretty;
+}
+
+/* --- talk, manual and providers --- */
+
+.learn {
+  padding-top: 5.5rem;
+}
+
+/* Three across, a column is too narrow to set page names beside their descriptions, so each
+ * description goes under its name, as the manual itself does on narrow screens. */
+@media (min-width: 900px) {
+  .learn {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3rem;
+  }
+
+  .learn .man-index > div {
+    display: block;
+  }
+
+  .learn .man-index dd {
+    margin-left: 2ch;
+  }
+}
+
+.providers p {
+  margin: 1.25rem 0 0;
+  font-size: 0.9375rem;
+}
+
+.providers ul {
+  font-size: 0.9375rem;
+}
+
+.talk p {
+  margin: 0.6rem 0 0;
+  font-size: 0.9375rem;
 }
 
 /* A plain link to YouTube rather than an embedded player, so the page makes no requests to
@@ -480,6 +946,8 @@ code {
 .talk-thumb {
   position: relative;
   display: block;
+  max-width: 560px;
+  margin-bottom: 1rem;
   border: 1px solid var(--window-border);
   border-radius: 8px;
   overflow: hidden;
@@ -523,15 +991,8 @@ code {
   border-color: transparent transparent transparent #d7875f;
 }
 
-.talk-text p {
-  margin: 0 0 0.6rem;
-  font-size: 0.8125rem;
-}
-
-/* Body size, so the title takes one line beside the thumbnail and wraps like the text below it
- * once stacked. */
-.talk-text .talk-title {
-  margin: 0;
+.talk .talk-title {
+  margin-top: 0;
   font-weight: bold;
 }
 
@@ -539,60 +1000,38 @@ code {
   color: var(--fg-bright);
 }
 
-.talk-text .talk-venue {
+.talk .talk-venue {
+  margin-top: 0.2rem;
   color: var(--fg-dim);
 }
 
-.talk-text .talk-links {
-  margin: 0;
-}
-
-.manual {
-  padding-bottom: 4rem;
-}
-
-.audience h2,
-.talk h2,
-.install h2,
-.manual h2 {
-  color: var(--fg-bright);
-  font-size: 1.5rem;
-}
-
-.install pre {
-  background: var(--bg-raised);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 1rem 1.25rem;
-  overflow-x: auto;
-}
-
-.install pre code {
-  background: none;
-  border: none;
-  padding: 0;
-  font-size: 0.8125rem;
-  white-space: pre;
+.manual > p {
+  margin: 1.25rem 0 0;
+  font-size: 0.9375rem;
 }
 
 /* Page references set like the manual's own index: the tag column fits hax-providers(7). */
 .man-index {
   margin: 0;
+  font-size: 0.9375rem;
 }
 
 .man-index > div {
   display: grid;
   grid-template-columns: 18ch minmax(0, 1fr);
+  gap: 1ch;
 }
 
 .man-index > div + div {
-  margin-top: 0.5rem;
+  margin-top: 0.6rem;
 }
 
 .man-index dd {
   margin: 0;
   text-wrap: pretty;
 }
+
+/* --- footer, shared with the manual --- */
 
 footer {
   border-top: 1px solid var(--border);
@@ -603,38 +1042,38 @@ footer {
   font-size: 0.8125rem;
 }
 
+footer.wrap {
+  margin-top: 7rem;
+}
+
 /* Site navigation takes the chrome color, like the buttons; links in prose keep --stance. */
 footer a {
   color: var(--chrome);
 }
 
-/* Below this the talk's text column beside its thumbnail drops under about 30 characters. */
-@media (max-width: 640px) {
-  .talk-card {
-    grid-template-columns: minmax(0, 1fr);
+/* --- narrow screens --- */
+
+/* Stacked, the bar starts where the hero's column does, rather than at the far side of it. */
+@media (max-width: 959px) {
+  .topnav {
+    justify-content: flex-start;
+    max-width: calc(678.25px + 4rem);
   }
 }
 
-@media (max-width: 480px) {
-  main, .hero, footer {
-    padding-left: 1rem;
-    padding-right: 1rem;
+@media (max-width: 640px) {
+  .row,
+  .compose,
+  .compare,
+  .fit,
+  .learn {
+    padding-top: 4.5rem;
   }
 
-  .hero {
-    padding-top: 2.5rem;
-  }
-
-  .features {
-    padding: 2rem 0;
-  }
-
-  .feature {
-    padding: 0.9rem 1rem;
-  }
-
-  .install pre {
-    padding: 0.85rem 1rem;
+  .term {
+    --pad-x: 0.875rem;
+    padding-top: 0.875rem;
+    padding-bottom: 0.875rem;
   }
 
   .man-index > div {
@@ -646,29 +1085,44 @@ footer a {
   }
 }
 
-/* Reclaim gutters and step prose down a size so 360px phones fit ~40 columns, not ~36. Starts
- * at 420px since at full padding the buttons need 402px, plus any classic scrollbar, to share
- * a row. */
+@media (max-width: 480px) {
+  .wrap {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  .hero {
+    padding-top: 2.75rem;
+  }
+
+  .figures {
+    gap: 1rem 1.75rem;
+  }
+
+  .figures dt {
+    font-size: 1.375rem;
+  }
+}
+
+/* Reclaim gutters and step prose down a size so 360px phones fit ~40 columns, not ~36. */
 @media (max-width: 420px) {
-  main, .hero, footer {
+  .wrap {
     padding-left: 0.75rem;
     padding-right: 0.75rem;
   }
 
-  .feature {
-    padding: 0.75rem;
+  body.home {
+    font-size: 15px;
   }
 
-  /* Keeps both buttons on one row down to 360px. */
-  .btn {
-    padding-left: 0.8rem;
-    padding-right: 0.8rem;
+  /* Keeps the brew command whole down to 360px. */
+  pre.cmd {
+    font-size: 0.75rem;
   }
 
-  .audience p,
-  .install p,
-  .manual p,
-  .man-index {
-    font-size: 14px;
+  .topnav {
+    gap: 0.5rem 0.9rem;
+    font-size: 0.8125rem;
   }
 }
+

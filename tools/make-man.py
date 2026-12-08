@@ -13,11 +13,15 @@ understands the small roff vocabulary hax's pages use and fails on anything else
 that starts emitting something new breaks the render instead of publishing a garbled page.
 
 The script owns man/: it rewrites every page and deletes HTML files it did not write. It also
-owns the home page's release line, between the "begin release" and "end release" comments, so
-the version shown there is always the one the manual documents.
+owns the home page's release-specific markup, between each "begin release NAME" and "end release
+NAME" comment pair: the version link in the navigation and the binary downloads in the hero. So
+the version shown and downloaded there is always the one the manual documents, and a release
+missing one of the linked binaries fails the render.
 Requires python3 and what configuring a hax build needs: meson, ninja, a C compiler, and the
 libcurl and jansson headers.
 """
+
+from __future__ import annotations
 
 import argparse
 import hashlib
@@ -43,8 +47,11 @@ HOME: Final = ROOT / "index.html"
 SITE: Final = "https://usehax.dev"
 REPO: Final = "https://github.com/OleksandrChekhovskyi/hax"
 
-RELEASE_LINE_RE: Final = re.compile(
-    r"(<!-- begin release: [^\n]*-->\n).*?(\n *<!-- end release -->)", re.DOTALL
+# The prebuilt archives the home page links to, as named in a release's assets.
+BINARIES: Final = (
+    ("linux-x86_64", "Linux x86_64"),
+    ("linux-aarch64", "Linux aarch64"),
+    ("macos-arm64", "macOS arm64"),
 )
 
 # Release candidates are GitHub prereleases; the site documents what `releases/latest` ships.
@@ -200,7 +207,7 @@ class Document:
     """Converts one page's roff to HTML. Text lines collect until the next request, which ends
     them as a paragraph, list item, or definition according to the request that began them."""
 
-    def __init__(self, path: Path, pages: Collection[str]):
+    def __init__(self, path: Path, pages: Collection[str]) -> None:
         self.path = path
         self.pages = pages
         self.lines = path.read_text(encoding="utf-8").splitlines()
@@ -393,8 +400,14 @@ class Document:
 # --- site ---
 
 
-def document(title: str, description: str, filename: str, head: tuple[str, str, str],
-             body: str, foot: tuple[str, str, str]) -> str:
+def document(
+    title: str,
+    description: str,
+    filename: str,
+    head: tuple[str, str, str],
+    body: str,
+    foot: tuple[str, str, str],
+) -> str:
     def bar(cls: str, cells: tuple[str, str, str]) -> str:
         return f'<div class="{cls}">' + "".join(f"<span>{cell}</span>" for cell in cells) + "</div>"
 
@@ -494,17 +507,36 @@ def render(paths: list[Path]) -> str:
     return versions.pop()
 
 
-def stamp_release_line(version: str) -> None:
-    line = (
-        f'  <p class="release">v{version} ·\n'
-        f'    <a href="{REPO}/releases/tag/v{version}">release notes</a> ·\n'
-        '    <a href="man/">manual</a></p>'
+def release_blocks(version: str) -> dict[str, str]:
+    """The home page's markup for a release, keyed by the name of the comments around it."""
+    base = f"{REPO}/releases/download/v{version}/hax-{version}"
+    links = " ·\n".join(
+        f'            <a class="nobr" href="{base}-{platform}.tar.gz">{label}</a>'
+        for platform, label in BINARIES
     )
-    home = HOME.read_text(encoding="utf-8")
-    stamped, count = RELEASE_LINE_RE.subn(lambda m: m.group(1) + line + m.group(2), home)
+    return {
+        "link": (
+            f'  <a href="{REPO}/releases/tag/v{version}"\n     title="Release notes">v{version}</a>'
+        ),
+        "downloads": f"          <p>Download\n{links}</p>",
+    }
+
+
+def replace_block(home: str, name: str, block: str) -> str:
+    pattern = re.compile(
+        rf"(<!-- begin release {name}: [^\n]*-->\n).*?(\n *<!-- end release {name} -->)", re.DOTALL
+    )
+    stamped, count = pattern.subn(lambda m: m.group(1) + block + m.group(2), home)
     if count != 1:
-        raise ManError(f"{HOME.name} needs exactly one begin/end release comment pair")
-    HOME.write_text(stamped, encoding="utf-8")
+        raise ManError(f"{HOME.name} needs exactly one 'release {name}' comment pair")
+    return stamped
+
+
+def stamp_home(version: str) -> None:
+    home = HOME.read_text(encoding="utf-8")
+    for name, block in release_blocks(version).items():
+        home = replace_block(home, name, block)
+    HOME.write_text(home, encoding="utf-8")
 
 
 # --- release ---
@@ -521,7 +553,7 @@ def fetch(url: str) -> bytes:
 def meson(*args: str) -> str:
     """Run meson; return its stdout, or fail with its output."""
     try:
-        result = subprocess.run(["meson", *args], capture_output=True, text=True)
+        result = subprocess.run(["meson", *args], check=False, capture_output=True, text=True)
     except FileNotFoundError:
         raise ManError("meson not found") from None
     if result.returncode != 0:
@@ -540,14 +572,19 @@ def build_pages(build_dir: Path) -> list[Path]:
 
 
 def build_release_pages(version: str, work: Path) -> list[Path]:
-    """Unpack and configure the release's source tarball in `work`; return its built pages."""
+    """Unpack and configure the release's source tarball in `work`; return its built pages.
+
+    Also fails unless the release ships every binary the home page links to."""
     tarball_name = f"hax-{version}.tar.xz"
     base = f"{REPO}/releases/download/v{version}"
     sums = fetch(f"{base}/SHA256SUMS").decode()
-    expected = next(
-        (line.split()[0] for line in sums.splitlines() if line.split()[1:] == [tarball_name]),
-        None,
-    )
+    listed = {
+        fields[1]: fields[0] for fields in map(str.split, sums.splitlines()) if len(fields) == 2
+    }
+    for platform, _ in BINARIES:
+        if f"hax-{version}-{platform}.tar.gz" not in listed:
+            raise ManError(f"SHA256SUMS lists no hax-{version}-{platform}.tar.gz")
+    expected = listed.get(tarball_name)
     if expected is None:
         raise ManError(f"SHA256SUMS lists no {tarball_name}")
     tarball = fetch(f"{base}/{tarball_name}")
@@ -564,8 +601,12 @@ def build_release_pages(version: str, work: Path) -> list[Path]:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Render hax's man pages as the site's manual.")
     parser.add_argument("version", nargs="?", help="render this release, then pin it")
-    parser.add_argument("--build", type=Path, metavar="DIR",
-                        help="render the hax build directory DIR instead of a release")
+    parser.add_argument(
+        "--build",
+        type=Path,
+        metavar="DIR",
+        help="render the hax build directory DIR instead of a release",
+    )
     args = parser.parse_args()
     if args.version and args.build:
         parser.error("a version and --build are exclusive")
@@ -580,7 +621,7 @@ def main() -> int:
             raise ManError(f"{version} is not a stable release version")
         with tempfile.TemporaryDirectory() as work:
             render(build_release_pages(version, Path(work)))
-        stamp_release_line(version)
+        stamp_home(version)
         PIN.write_text(version + "\n", encoding="utf-8")
     except ManError as error:
         print(f"make-man: {error}", file=sys.stderr)

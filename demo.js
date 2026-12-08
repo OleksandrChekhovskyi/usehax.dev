@@ -2,8 +2,8 @@
   var mount = document.getElementById("demo");
   if (!mount || !window.Promise) return;
 
-  /* 80 columns at 16px; keep in sync with .demo-window in style.css. */
-  var TERMINAL_WIDTH = 774;
+  /* 80 columns at 14px; keep in sync with .demo-window in style.css. */
+  var TERMINAL_WIDTH = 676.25;
 
   function append(el, parent) {
     return new Promise(function (resolve, reject) {
@@ -43,7 +43,7 @@
       /* Prefer an integer font size to avoid blurred glyphs on low-DPI screens. */
       if (stage.getBoundingClientRect().width >= TERMINAL_WIDTH) {
         options.fit = false;
-        options.terminalFontSize = "16px";
+        options.terminalFontSize = "14px";
       } else {
         options.fit = "width";
       }
