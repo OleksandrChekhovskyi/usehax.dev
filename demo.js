@@ -26,7 +26,7 @@
   button.type = "button";
   button.className = "demo-play";
   button.innerHTML = '<span class="demo-play-icon" aria-hidden="true"></span>' +
-                     '<span class="demo-play-label">Play the session · 2m37s</span>';
+                     '<span class="demo-play-label">Play the session · 1m29s</span>';
   mount.appendChild(button);
 
   button.addEventListener("click", function () {
@@ -39,7 +39,8 @@
       stage.className = "demo-screen";
       mount.insertBefore(stage, mount.firstChild);
 
-      var options = {autoPlay: true, speed: 2, idleTimeLimit: 1};
+      /* tools/retime.py sets the pace, so the recording plays as it is. */
+      var options = {autoPlay: true};
       /* Prefer an integer font size to avoid blurred glyphs on low-DPI screens. */
       if (stage.getBoundingClientRect().width >= TERMINAL_WIDTH) {
         options.fit = false;

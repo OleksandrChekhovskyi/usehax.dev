@@ -23,8 +23,16 @@ project's release assets and committed so the page has no build step and no CDN.
 Player and recording together weigh about half a megabyte, so neither is on the critical path:
 `demo-poster.png` stands in, and the assets are prefetched at low priority once the page has
 finished loading, so a click on play usually has nothing left to fetch. That prefetch is
-skipped when the browser reports a metered or slow connection. Playback speed and idle
-trimming are set where the player is created in `demo.js`, not baked into the recording.
+skipped when the browser reports a metered or slow connection.
+
+`demo.cast` is not the recording as made: that is `takes/demo.cast`, and `tools/retime.py`
+derives the published one from it, so the player plays it at its own pace. The model's waits
+shrink to a few seconds, with spinner frames dropped so the spinner turns at its usual speed
+while hax's elapsed time, which stays the real one, races. A batch of edits taller than the
+screen unfolds a line at a time and stops briefly on each finished diff, and each answer is
+held long enough to read before the next prompt. The player's own speed and idle limit cannot
+do this: they would play diffs as fast as everything else, and clip the holds. The rules and
+their numbers are in the script's docstring and constants.
 
 The window frame — title bar, dots, shadow — is CSS in `style.css`; the poster and the player
 hold only the terminal itself, stacked in one box with a pinned aspect ratio so that neither
@@ -57,21 +65,23 @@ banner in shot. `og:image:alt` describes that frame.
 
 `demo.gif` and `demo-still.png` are the odd ones out — the page never loads them. They exist
 for external listings, which take a URL rather than embedding a player, and hold the
-recording's first turn alone: one question, answered, in 32 seconds. agg draws them in the
+recording's first turn alone: one question, answered, in 14 seconds. agg draws them in the
 page's typeface, so they sit beside the poster and the card without looking like a different
 program.
 
-To replace the demo, record at 80x30 and regenerate the images:
+To replace the demo, record at 80x30, retime, and regenerate the images:
 
 ```sh
-asciinema rec --cols 80 --rows 30 demo.cast
-tools/make-poster.sh          # poster, freezes 75s in
-tools/make-poster.sh --card   # link preview, freezes 32.2s in
+asciinema rec --cols 80 --rows 30 takes/demo.cast
+tools/retime.py takes/demo.cast demo.cast
+tools/make-poster.sh          # poster, freezes 44.2s in
+tools/make-poster.sh --card   # link preview, freezes 16s in
 tools/make-gif.py             # demo.gif and demo-still.png
 ```
 
 Those frozen frames suit this recording specifically, so a new one needs new numbers: pass
-seconds to `make-poster.sh`, or edit the constants at the top of `make-gif.py`.
+seconds to `make-poster.sh`, or edit the constants at the top of `make-gif.py`. All of them are
+times in the retimed `demo.cast`, and so is the length on the play button in `demo.js`.
 
 `make-poster.sh` drives the real player headlessly, in the same font and geometry the page
 uses, so swapping the poster for the player moves nothing. The poster's frame is chosen to
@@ -80,6 +90,15 @@ changes on click even though the layout does not. It needs chromium and python3;
 `make-gif.py` needs agg, Pillow, and the Source Code Pro and DejaVu fonts. If the new recording is not 80x30,
 update the sizes near the top of `make-poster.sh` and the `aspect-ratio` on `.demo` in
 `style.css` to match.
+
+## The excerpts
+
+The terminal excerpts beside the feature rows are text, not images, so they stay sharp and
+selectable. Each is a screen from a real 80x30 recording, its SGR colors mapped to the `t-*`
+classes in `style.css`: a GLM session through OpenRouter for the scrollback (its middle trimmed
+to `⋮`) and for one page of its Ctrl+T transcript, and a llama.cpp session caught while its second
+prompt is being processed. Only the shell prompts around a session are added, since a recording
+of `hax` alone starts after them. The source recordings are not in this repository.
 
 ## The talk
 

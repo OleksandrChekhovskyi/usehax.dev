@@ -79,8 +79,8 @@
       </div>
     </div>
     <figcaption class="demo-caption">
-      A recorded session with gpt-5.6-luna at high reasoning effort, replayed at 2×: asking
-      what the startup banner reports, then adding version info to it.
+      A recorded session with gpt-6.2-sol: asking what the startup banner reports, then adding
+      version info to it. Waits are shortened.
     </figcaption>
   </figure>
 
@@ -153,29 +153,31 @@ cd hax &amp;&amp; scripts/install_deps.sh &amp;&amp; make install</code></pre>
       </ul>
     </div>
     <div class="term-fit" style="--cols: 80">
-      <pre class="term" aria-label="A hax session in a terminal with its middle trimmed: the shell prompt that started it, the banner and first question, the last exchange, and the shell prompt after it"><span class="t-green">user@laptop</span>:<span class="t-blue">~/hax</span>$ hax
+      <pre class="term" aria-label="A hax session in a terminal with its middle trimmed: the shell prompt that started it, the banner, the request and the first steps taken on it, the end of the answer, and the shell prompt after it"><span class="t-green">user@laptop</span>:<span class="t-blue">~/source/hax</span>$ hax glm
 
-<span class="t-chrome bx bx-left">▌</span> <b>hax</b><span class="t-dim"> › deepseek · deepseek-flash · high</span>
+<span class="t-chrome bx bx-left">▌</span> <b>hax</b><span class="t-rose"> [glm]</span><span class="t-dim"> › openrouter · z-ai/glm-5.3 · high</span>
 <span class="t-chrome bx bx-left">▌</span> <span class="t-dim">ctrl-d quit · try /help</span>
 
-<span class="t-user"><span class="bx bx-left">▌</span> Someone asked for a global AGENTS.md in #36. How does src/agent_env.c find
-<span class="bx bx-left">▌</span> them?</span>
+<span class="t-user"><span class="bx bx-left">▌</span> let's add support for global AGENTS.md in ~/.agents/AGENTS.md</span>
+
+I'll explore how AGENTS.md files are currently handled in the codebase.
+
+<span class="t-chrome-dim">[bash]</span><span class="t-dim"> rg -i "AGENTS" --files-with-matches | head -20</span>
+<span class="t-chrome-dim">[bash]</span><span class="t-dim"> rg -i "agents\.md|agents_md" src/ tests/ -l</span>
+<span class="t-chrome-dim">[read]</span><span class="t-dim"> agent_env.h, agent_env.c</span>
 
 <span class="t-dim">⋮</span>
 
-<span class="t-user"><span class="bx bx-left">▌</span> Looks good, let's commit it.</span>
+<span class="t-dim">• </span><span class="t-rose">docs/usage.md</span>, <span class="t-rose">docs/man/hax.1.md</span> — document both global files and their
+  order; man page Files table gains a <span class="t-rose">~/.agents/AGENTS.md</span> row.
+<span class="t-dim">• </span><span class="t-rose">CHANGELOG.md</span> — Added entry.
 
-<span class="t-chrome">[bash]</span> <b>git commit -F /tmp/msg.txt &amp;&amp; git log --oneline -1</b>
-<span class="t-chrome-dim bx bx-down-right">┌</span> <span class="t-dim">[master 022aef4] Add ~/.agents/AGENTS.md cross-agent context</span>
-<span class="t-chrome-dim bx bx-vertical">│</span> <span class="t-dim"> 4 files changed, 67 insertions(+), 3 deletions(-)</span>
-<span class="t-chrome-dim bx bx-up-right">└</span> <span class="t-dim">022aef4 Add ~/.agents/AGENTS.md cross-agent context</span>
+Full suite and lint pass: 151 tests, <span class="t-rose">make lint</span> OK.
 
-Committed as <span class="t-stance">022aef4</span>: 4 files, +67/-3.
+<span class="t-dim">2m 08s · 44k / 1M (4%) · $0.073</span>
 
-<span class="t-dim">7s · 44k / 1M (4%) · ~$0.013</span>
-
-<span class="t-dim">resume with: hax --resume=af4424e4-e97d-44a5-97b8-46589f7e3d18</span>
-<span class="t-green">user@laptop</span>:<span class="t-blue">~/hax</span>$ <span class="t-cursor"> </span></pre>
+<span class="t-dim">resume with: hax --resume=3aecdd79-75ed-4683-9117-87a6ecbe7eb5</span>
+<span class="t-green">user@laptop</span>:<span class="t-blue">~/source/hax</span>$ <span class="t-cursor"> </span></pre>
     </div>
   </section>
 
@@ -193,26 +195,36 @@ Committed as <span class="t-stance">022aef4</span>: 4 files, +67/-3.
       </ul>
     </div>
     <div class="term-fit" style="--cols: 80">
-      <pre class="term" aria-label="The Ctrl+T transcript view: the user's message, the model's reasoning, a read tool call and the start of its result"><b class="t-chrome">───────────────────────── # turn 1 ─────────────────────────</b>
-
-<span class="t-dim">── user ──</span>
-<span class="t-accent">Someone asked for a global AGENTS.md in #36. How does src/agent_env.c find them?</span>
+      <pre class="term" aria-label="One page of the Ctrl+T transcript view: a turn's reasoning, the bash call it makes to check the change against the real binary, the result, and the turn's time, tokens and cost, and the upstream that OpenRouter routed it to"><b class="t-chrome">──────────────────────── # turn 23 ─────────────────────────</b>
 
 <span class="t-dim">── reasoning ──</span>
-<span class="t-dim">The user is asking how src/agent_env.c finds AGENTS.md. Let me read that file.</span>
+<span class="t-dim">The transcript dir didn't exist (I rm -rf'd it earlier and didn't recreate). Rec</span>
+<span class="t-dim">reate /tmp/hax-sanity dir.</span>
 
-<span class="t-chrome">[read]</span>
+<span class="t-chrome">[bash]</span>
 {
-  "path": "~/hax/src/agent_env.c"
+  "command": "mkdir -p /tmp/hax-sanity &amp;&amp; cd /tmp &amp;&amp; HOME=/tmp/hax-sanity-home H
+AX_PROVIDER=mock HAX_NO_SESSION=1 HAX_TRANSCRIPT=/tmp/hax-sanity/transcript.txt
+XDG_STATE_HOME=/tmp/hax-sanity-state ~/source/hax/build/hax -p \"hi\" &gt;/dev/null
+ 2&gt;&amp;1; rg -n \"SHARED_GLOBAL|HAX_GLOBAL\" /tmp/hax-sanity/transcript.txt | head
+-6; rg -n \"## ~/\\.agents/AGENTS\\.md|## ~/\\.config/hax/AGENTS\\.md\" /tmp/hax
+-sanity/transcript.txt",
+  "timeout_seconds": 60
 }
 
 <span class="t-dim">── tool result ──</span>
-<span class="t-dim">     1→</span>/* SPDX-License-Identifier: MIT */
-<span class="t-dim">     2→</span>#include "agent_env.h"
-<span class="t-dim">     3→</span>
-<span class="t-dim">     4→</span>#include &lt;dirent.h&gt;
-<span class="t-dim">     5→</span>#include &lt;limits.h&gt;
-<span class="t-dim">:</span><span class="t-cursor"> </span></pre>
+46:SHARED_GLOBAL
+50:HAX_GLOBAL
+44:## ~/.agents/AGENTS.md
+48:## ~/.config/hax/AGENTS.md
+
+<span class="t-dim">2s · $0.0032 · in 65 · cache 43k ~$0.0030 · out 184 ~$0.0003</span>
+<span class="t-dim">openrouter · z-ai/glm-5.3 · high → Wafer</span>
+
+<b class="t-chrome">──────────────────────── # turn 24 ─────────────────────────</b>
+
+<span class="t-chrome">[bash]</span>
+:<span class="t-cursor"> </span></pre>
     </div>
   </section>
 
@@ -232,23 +244,29 @@ hax --provider llama.cpp</code></pre>
       </ul>
     </div>
     <div class="term-fit" style="--cols: 80">
-      <pre class="term" aria-label="hax started against llama-server with no configuration: the banner names the server's model, a finished turn shows the context size read from the server, and a long prompt shows its processing progress"><span class="t-green">user@laptop</span>:<span class="t-blue">~/project</span>$ hax --provider llama.cpp
+      <pre class="term" aria-label="hax started against llama-server with no configuration: the banner names the server's model, a finished turn shows the context size read from the server, and the next prompt shows its processing progress"><span class="t-green">user@laptop</span>:<span class="t-blue">~/source/hax</span>$ hax --provider llama.cpp
 
 <span class="t-chrome bx bx-left">▌</span> <b>hax</b><span class="t-dim"> › llama.cpp · Ornith-1.5-35B-Q4_K_M</span>
 <span class="t-chrome bx bx-left">▌</span> <span class="t-dim">ctrl-d quit · try /help</span>
 
-<span class="t-user"><span class="bx bx-left">▌</span> What does this project do?</span>
+<span class="t-user"><span class="bx bx-left">▌</span> what is this project about? very briefly</span>
 
-<span class="t-chrome-dim">[read]</span> <span class="t-dim">README.md, meson.build</span>
+<span class="t-chrome-dim">[read]</span><span class="t-dim"> README.md:1-40</span>
 
-A small HTTP proxy that caches responses on disk, written in C with no
-dependencies beyond libc.
+<b>hax</b> is a minimalist, terminal-native AI coding agent written in C. Single
+lightweight binary, fast startup, low memory. It's a REPL that connects to LLM
+providers (local like llama.cpp/Ollama, or cloud like OpenAI/Anthropic),
+streams Markdown into your terminal, and runs tools — deliberately small and
+Unix-composable rather than a feature-heavy agent.
 
-<span class="t-dim">41s · 12k / 262k (5%)</span>
+<span class="t-dim">25s · 7.1k / 262k (2%)</span>
 
-<span class="t-user"><span class="bx bx-left">▌</span> Read src/cache.c and explain how entries expire.</span>
+<span class="t-user"><span class="bx bx-left">▌</span> and what kind of providers does it support?</span>
 
-<span class="t-dim">⠋ 7s · processing... 62%</span></pre>
+<span class="t-chrome-dim">[bash]</span><span class="t-dim"> ls ~/source/hax/src/providers/</span>
+<span class="t-chrome-dim">[bash]</span><span class="t-dim"> grep -n "name" ~/source/hax/src/providers/registry.c | head -40</span>
+
+<span class="t-dim">⠋ processing... 16%</span></pre>
     </div>
   </section>
 

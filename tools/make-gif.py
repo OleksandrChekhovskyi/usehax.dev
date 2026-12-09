@@ -25,11 +25,11 @@ except ImportError:
 
 ROOT: Final = Path(__file__).resolve().parent.parent
 
-# Cut between the empty prompt at 33.7s and the next question at 35.5s.
-CUT: Final = 34.9
+# Cut between the empty prompt at 14.1s and the next question at 19.1s.
+CUT: Final = 18.5
 
-# Last frame before the banner scrolls away; shared with make-poster.sh's card.
-STILL_AT: Final = 32.2
+# The first answer, with the banner still in shot; shared with make-poster.sh's card.
+STILL_AT: Final = 16.0
 
 # Source Code Pro lacks braille; pin the fallback so installed fonts cannot change the spinner.
 FONT: Final = "Source Code Pro,DejaVu Sans"
@@ -76,7 +76,7 @@ def main() -> None:
     with tempfile.TemporaryDirectory() as tmpdir:
         tmp = Path(tmpdir)
         trimmed = tmp / "turn1.cast"
-        trim(ROOT / "demo.cast", trimmed, CUT)
+        kept = trim(ROOT / "demo.cast", trimmed, CUT)
 
         if not args.still:
             agg(
@@ -84,13 +84,14 @@ def main() -> None:
                 ROOT / "demo.gif",
                 text_font_family=FONT,
                 font_size=20,
-                speed=1.2,
                 idle_time_limit=1.5,
                 last_frame_duration=4,
             )
             print("make-gif: wrote demo.gif")
 
-        # Disable idle trimming so --select uses recording time.
+        # Disable idle trimming so --select uses recording time. The trimmed recording ends at
+        # its last event, which can come before STILL_AT with the screen already as it will be.
+        at = min(STILL_AT, kept)
         still = tmp / "still.gif"
         agg(
             trimmed,
@@ -98,7 +99,7 @@ def main() -> None:
             text_font_family=FONT,
             font_size=28,
             idle_time_limit=1000,
-            select=STILL_AT,
+            select=at,
         )
 
         frame = Image.open(still).convert("RGB")
@@ -106,7 +107,7 @@ def main() -> None:
             colors=256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE
         )
         quantized.save(ROOT / "demo-still.png", optimize=True)
-        print(f"make-gif: wrote demo-still.png at t={STILL_AT}s")
+        print(f"make-gif: wrote demo-still.png at t={at:.1f}s")
 
 
 if __name__ == "__main__":

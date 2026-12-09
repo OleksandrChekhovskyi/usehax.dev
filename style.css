@@ -75,6 +75,7 @@
   --term-chrome-dim: #005f5f; /* 23 */
   --term-stance: #00afd7;     /* 38 */
   --term-accent: #d7875f;     /* 173 */
+  --term-rose: #ff87af;       /* 211: a preset's stance and Markdown roles in the rose tint */
   --term-green: #8ae234;      /* the palette's bright green and blue, for a shell prompt */
   --term-blue: #729fcf;
 }
@@ -457,6 +458,13 @@ pre.cmd code {
   inset: 0;
 }
 
+/* Firefox draws an image's alt text in its box until the image arrives; a transparent color
+ * keeps it from flashing there, and screen readers still read it. */
+.demo-poster,
+.talk-thumb img {
+  color: transparent;
+}
+
 .demo-poster {
   position: absolute;
   top: 0;
@@ -742,6 +750,7 @@ pre.cmd code {
 .term .t-chrome { color: var(--term-chrome); }
 .term .t-chrome-dim { color: var(--term-chrome-dim); }
 .term .t-stance { color: var(--term-stance); }
+.term .t-rose { color: var(--term-rose); }
 .term .t-accent,
 .term .t-user { color: var(--term-accent); }
 .term .t-green { color: var(--term-green); font-weight: bold; }

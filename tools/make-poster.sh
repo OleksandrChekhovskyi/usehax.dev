@@ -14,8 +14,8 @@ root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 port=8799
 
 if [ "$mode" = card ]; then
-    # Last frame before the banner scrolls away; shared with STILL_AT in make-gif.py.
-    at="${at:-32.2}"
+    # The first answer, with the banner still in shot; shared with STILL_AT in make-gif.py.
+    at="${at:-16}"
     # Enlarge the terminal for cards displayed at roughly half size in a feed.
     out=demo-card.png
     font=20px
@@ -23,7 +23,7 @@ if [ "$mode" = card ]; then
     height=630
     scale=1
 else
-    at="${at:-75}"
+    at="${at:-44.2}"
     # 80x30 at 14px, rendered at 2x for high-DPI screens; keep in sync with style.css.
     # The window rounds the fractional width up; the extra column is the page's black.
     out=demo-poster.png
