@@ -2,8 +2,8 @@
   var mount = document.getElementById("demo");
   if (!mount || !window.Promise) return;
 
-  /* 80 columns at 14px; keep in sync with .demo-window in style.css. */
-  var TERMINAL_WIDTH = 676.25;
+  /* 80 columns at 14px plus two 0.75em borders; keep in sync with .demo-window in style.css. */
+  var TERMINAL_WIDTH = 693;
 
   function append(el, parent) {
     return new Promise(function (resolve, reject) {

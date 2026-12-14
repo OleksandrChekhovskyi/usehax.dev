@@ -202,7 +202,7 @@ kbd {
 
 .hero-text,
 .hero-install {
-  max-width: 678.25px;
+  max-width: 695px;
   margin: 0 auto;
 }
 
@@ -401,9 +401,16 @@ pre.cmd code {
   margin: 2.5rem 0 0;
 }
 
-/* 80 columns at 14px plus two 1px borders; keep in sync with TERMINAL_WIDTH in demo.js. */
+/* Asciinema measures the font in a temporary element under body, outside .demo.
+ * Override its default on both that element and the player, even when its CSS loads last. */
+body .ap-default-term-ff {
+  --term-font-family: var(--mono);
+}
+
+/* 80 columns at 14px plus the player's 0.75em borders and two 1px window borders.
+ * Keep in sync with TERMINAL_WIDTH in demo.js. */
 .demo-window {
-  max-width: 678.25px;
+  max-width: 695px;
   margin: 0 auto;
   border: 1px solid var(--window-border);
   border-radius: 8px;
@@ -447,7 +454,7 @@ pre.cmd code {
 .demo {
   position: relative;
   box-sizing: content-box;
-  aspect-ratio: 676.25 / 580;
+  aspect-ratio: 693 / 581;
   padding-bottom: 34px;
   background: #000; /* match the recording to avoid seams */
   overflow: hidden;
@@ -573,7 +580,7 @@ pre.cmd code {
 }
 
 .demo-caption {
-  max-width: 678.25px;
+  max-width: 695px;
   margin: 1.1rem auto 0;
   color: var(--fg-dim);
   font-size: 0.8125rem;
@@ -588,7 +595,7 @@ pre.cmd code {
 @media (min-width: 960px) {
   .hero {
     display: grid;
-    grid-template-columns: minmax(22rem, 1fr) minmax(0, 678.25px);
+    grid-template-columns: minmax(22rem, 1fr) minmax(0, 695px);
     grid-template-rows: 1fr auto auto 1fr;
     grid-template-areas:
       ".       shot"
@@ -735,6 +742,7 @@ pre.cmd code {
   border: 1px solid var(--window-border);
   border-radius: 8px;
   box-shadow: var(--window-shadow);
+  font-family: inherit;
   font-size: 0.875rem;
   line-height: var(--lh);
   overflow-x: auto;
@@ -1066,7 +1074,7 @@ footer a {
 @media (max-width: 959px) {
   .topnav {
     justify-content: flex-start;
-    max-width: calc(678.25px + 4rem);
+    max-width: calc(695px + 4rem);
   }
 }
 

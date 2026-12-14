@@ -42,9 +42,9 @@ would otherwise be clipped, making hover appear to do nothing.
 
 Left to fit the width it is given, the player solves for a font size and lands on a fraction
 of a pixel, which smears glyphs on low-DPI screens. So it is asked for exactly 14px instead,
-and `.demo-window` is capped at the width 80 columns occupy at that size (676.25px, plus its 1px
-borders). Below that width there is no room for the exact size, and the player falls back to
-scaling to fit — see the create call in `demo.js`.
+and `.demo-window` is capped at the width of 80 columns of Source Code Pro plus the player's
+0.75em borders (693px) and the window's own 1px borders. Below that width the player scales
+to fit — see the create call in `demo.js`.
 
 14px is a compromise. Only multiples of 4 stay whole at both 125% and 150% zoom, since 125%
 multiplies by 1.25, but 16px makes the demo dwarf the hero's text beside it, and 12px makes it
@@ -52,11 +52,11 @@ hard to read. 14px is whole at 100%, 150% and 200%, and 17.5px, slightly soft, a
 
 Changing it means changing three things in step: `terminalFontSize` and `TERMINAL_WIDTH` in
 `demo.js`, `max-width` on `.demo-window` and the hero's grid column and `aspect-ratio` on
-`.demo` in `style.css`, and the dimensions near the top of `tools/make-poster.sh` — then
-re-running that script.
+`.demo` in `style.css`, and the poster dimensions in `tools/make-poster.sh` and `index.html`
+— then re-running that script.
 
 `demo-card.png` is the Open Graph link preview, built from the same recording. Social cards
-want roughly 1.91:1 and a terminal is 1.17:1, so it is composed — wordmark, tagline, and the
+want roughly 1.91:1 and a terminal is 1.19:1, so it is composed — wordmark, tagline, and the
 screen running off the bottom edge — rather than cropped, and its terminal is set larger
 because a card is shown at about half size in a feed. Twitter reads the `og:*` tags, so
 `index.html` only sets the card type separately. Its frame is an early one, unlike the

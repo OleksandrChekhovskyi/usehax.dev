@@ -25,11 +25,10 @@ if [ "$mode" = card ]; then
 else
     at="${at:-44.2}"
     # 80x30 at 14px, rendered at 2x for high-DPI screens; keep in sync with style.css.
-    # The window rounds the fractional width up; the extra column is the page's black.
     out=demo-poster.png
     font=14px
-    width=677
-    height=580
+    width=693
+    height=581
     scale=2
 fi
 
@@ -98,7 +97,7 @@ JS
   .card h1 { margin: 0 0 8px; font-size: 56px; font-weight: bold; letter-spacing: 0.04em;
              color: #fff; line-height: 1.1; }
   .card p { margin: 0 0 30px; font-size: 21px; }
-  .card .demo-window { width: 990px; max-width: none; border-bottom: 0;
+  .card .demo-window { width: 992px; max-width: none; border-bottom: 0;
                        border-radius: 8px 8px 0 0; }
   .card .demo { aspect-ratio: auto; height: 420px; padding-bottom: 0; }
   .ap-overlay { display: none !important; }
@@ -129,7 +128,7 @@ HTML
 <link rel="stylesheet" href="vendor/asciinema-player.css">
 <style>
   html, body { margin: 0; background: #000; }
-  #frame { width: 676.25px; }
+  #frame { width: 693px; }
   .ap-overlay { display: none !important; }
 </style>
 </head>
